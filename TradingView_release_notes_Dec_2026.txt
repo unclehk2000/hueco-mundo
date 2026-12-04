@@ -1,0 +1,34 @@
+HUECO MUNDO · RELEASE NOTES (paste into "Release notes" when you update the script)
+────────────────────────────────────────────────────────────────────────
+
+[b]Dec 2026: the Rikugan blend in every module[/b]
+
+The four libraries are rebuilt from the updated Desgarrón, Gran Rey Cero, Vizard and Hollow, and Hueco Mundo now imports their version 2. Every number is NQ + ES 1-minute, fitted on 2018–24 and scored once on 2025–26. The study and its code: github.com/unclehk2000/hueco-mundo-research
+
+[b]█ WHAT EACH MODULE GAINS[/b]
+• [b]All four:[/b] the event clock sized by Rikugan's R × the day's multiplier instead of ADR20. NFP ×1.16, CPI ×1.14, FOMC eve ×0.91, the day after FOMC ×1.29, FOMC day and NFP week ×1.00, other days ×0.97. On 2025–26 event days its error was 0.18–0.32 against 0.23–0.43 for ADR20 × the event's median.
+• [b]Desgarrón (NFP), Gran Rey Cero (CPI), Vizard (FOMC):[/b] release completion bands in R for the release window and the rest of the day, and a release tag with the nearer side's random-walk odds and the ◆ first-bar far end.
+• [b]Gran Rey Cero and Vizard:[/b] next-band odds by 17:00 in the tag (CPI +6.0 / +4.3 pt over normal days, FOMC +41.6 / +48.9 pt, 2018–24 / 2025–26). Gran Rey's model candle is sized by R too.
+• [b]Vizard:[/b] morning bands to 14:00 (the decision day runs 0.66× a normal day until the statement), press-conference bands, and a Fed dots date that flags old dots.
+
+[b]█ SETTINGS[/b]
+• One shared [b]Rikugan blend[/b] group: Size by Rikugan R, Release bands and their colour, Release tag, and the ZN rescale (off by default). Vizard's morning bands have their own switch under [b]Vizard · Rikugan blend[/b].
+• VIX9D is requested once for every module, and ZN only with the rescale on.
+
+[b]█ UNDER THE HOOD[/b]
+• 0 errors and 0 warnings on TradingView's compiler (4 Dec 2026).
+• Smaller library blocks (largest: Desgarrón 11,455 → 5,576, Vizard 9,617 → 6,381, Hollow 13,169 → 4,983). Date lookups use binary search.
+• Settings rows line up again after TradingView's October input-alignment change.
+
+[i]Historical frequencies, not guarantees. Not financial advice.[/i]
+
+
+HM_DESGARRON · HM_GRANREY · HM_VIZARD · HM_HOLLOW · RELEASE NOTES (one for each library)
+────────────────────────────────────────────────────────────────────────
+
+[b]Version 2 (Dec 2026): the Rikugan blend[/b]
+• Rebuilt from the updated standalone script: the event clock sized by Rikugan's R × the day's multiplier, and (Desgarrón, Gran Rey Cero, Vizard) the release bands, release tag and ZN rescale.
+• New feeds from the calling script: the prior VIX9D close (time_close, close, close[1]) and, except Hollow, the ZN close on the chart's timeframe.
+• Hueco Mundo imports this version (/2).
+
+[i]Historical frequencies, not guarantees. Not financial advice.[/i]
