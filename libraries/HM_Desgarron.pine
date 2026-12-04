@@ -16,6 +16,7 @@ const string grpR = "Cards (price chart)"
 const string grpM = "DXY · VIX"
 const string grpV = "NFP stages card"
 const string grpH = "Grimmjow: HYDRA findings (indicator pane)"
+const string grpB = "Rikugan blend"
 const string S_FOMC = "20180131,20180321,20180502,20180613,20180801,20180926,20181108,20181219,"
      + "20190130,20190320,20190501,20190619,20190731,20190918,20191030,20191211,"
      + "20200129,20200429,20200610,20200729,20200916,20201105,20201216,20210127,"
@@ -71,7 +72,6 @@ const string CK_ES = "8@8Q8X8d8w8{9#9.9/999E9H9J9S9V9]9]9^9r:$:+:0:E:E:J:J:V:V:W
      + "6,6#5|5p5W5O5O575,5.5&4|4r4q4s4M4E4?7m7p7q7r7q7q7s7w7w7s7x7v7x7y7s7w7{8!8$8*8+8+8*8.80878/818/828488818<888=84838=8C8F8U8N8F8N8H8:8B8L8Q8c8n8t8t8}9$9(9)9.9/929<9H9J9P9]9l9n9w9x9z9{"
      + ":*:0:.:<:8:W:p:y;%;);G;J;R;m;z<&<3<D<N<Q8m8x909@9]9g9s:%:-:3:<:A:J:Q:N:[:j:d:};4;I;V;V;_;b;p;n;l<!<7<>='=P=h>9>H>a?*?5?Y?a?s@#@D@E@J9%9=9V9o:4:H:Z:j:{;(;0;5;=;A;K;R;f;s<2<H<a<p<~=,"
      + "===E=T=d=w>6>F?6?z@@@fA.AHAZAxB5BMBZBZBZBZBZ"
-const int NF = 24
 const int CKB = 506
 const string P92 = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~"
 const string VH = "000000000000000000100010100010011011011011110001101101101"
@@ -133,6 +133,9 @@ const string TAL_ES = "20180105,1,1,8.25,0.303;20180202,-1,-1,-16.0,-0.567;20180
 const int TAL_END_ES = 20260828
 const string TAL_NAME = "NFP"
 const string VZT_MN = "ES, held: the next session's RTH (09:30 → 16:14, usually Monday) closed the same way as NFP day's RTH on 36% of 97 NFP days vs 48% after ordinary days (2018–24 35%, 2025–26 41%; p 0.025). Expect the Monday to undo, not extend."
+const int RB_A = 510
+const int RB_W0 = 510
+const int RB_W1 = 540
 const int NCK = 2
 const string REL = "510"
 const int SC = 5
@@ -161,6 +164,8 @@ export type Cfg
     string themeI = "Auto"
     string layI = "Desktop"
     string crdSzI = "Small"
+    string txtM = "Auto (theme)"
+    color txtCd = #131722
     string anchorI = "Trading day (18:00)"
     bool markEv = true
     int markD = 90
@@ -204,6 +209,12 @@ export type Cfg
     string sgPos = "Bottom left"
     string hyPos = "Top left"
     color cHy = #5e35b1
+    bool rbSize = true
+    string rbBand = "Window + post-release"
+    color cRB = #26c6da
+    bool rbTag = true
+    bool rbRx = false
+    string znSym = "CBOT:ZN1!"
     bool on = true
 // @type The chart data Hueco Mundo requests once for every module.
 export type Feed
@@ -223,7 +234,13 @@ export type Feed
     float athP
     int athPT
     int beat
+    float adrD
+    int r9TC
+    float r9C0
+    float r9C1
+    float znL
     float dxL_1
+    float znL_1
 // @type Everything the module keeps from bar to bar.
 // @type Part 1 of what the module keeps from bar to bar (State holds the parts).
 export type StatePart1
@@ -254,7 +271,7 @@ export type StatePart1
     array<float> CK
     float bgLum
     bool dark
-    color cBg
+    bool txC
     color cTx
     color cSub
     color cMu
@@ -390,6 +407,29 @@ export type StatePart2
     int nfK
     label nfL
     line nfV
+    float RB_C
+    float rbR
+    array<float> RBQ
+    array<float> RBX
+    bool rbTF
+    bool rbEv
+    int rbK
+    int rbT0
+    float rbP0
+    float rbPH
+    float rbPL
+    float rbFX
+    float rbH
+    float rbL
+    float rbWH
+    float rbWL
+    float rbRd
+    float rbZ0
+    float rbSx = 1.0
+    bool rbZd = false
+    bool rbUp = false
+    array<line> RBL
+    array<label> RBT
     bool clkTF
     bool clkGo
     bool clkR
@@ -430,6 +470,8 @@ export type StatePart2
     int tsO = 0
     int tkO = 0
     array<CRow> CQ
+// @type Part 3 of what the module keeps from bar to bar (State holds the parts).
+export type StatePart3
     array<int> TEd
     array<int> TEt
     array<int> TEr
@@ -453,8 +495,6 @@ export type StatePart2
     int uOc
     int uMo
     int uPg
-// @type Part 3 of what the module keeps from bar to bar (State holds the parts).
-export type StatePart3
     int uSg
     int uWg
     int uVg
@@ -503,15 +543,10 @@ unpackMilli(string s) =>
     for i = 0 to int(str.length(s) / 2) - 1
         out.push((str.pos(P92, str.substring(s, 2 * i, 2 * i + 1)) * 92 + str.pos(P92, str.substring(s, 2 * i + 1, 2 * i + 2)) - 2000) / 1000.0)
     out
-parseMilli(string s) =>
-    array<float> out = array.new<float>()
-    for r in str.split(s, ";")
-        for p in str.split(r, ",")
-            out.push(str.tonumber(p) / 1000.0)
-    out
 txAdd(State hmS, string s) =>
     hmS.s1.TXA.push(s)
     hmS.s1.TXA.size() - 1
+_ld_CK(State hmS) => unpackMilli(hmS.s1.isES ? CK_ES : hmS.s1.isRTY ? CK_RTY : CK_NQ)
 ck(State hmS, int i, int m, int k, int j) => hmS.s1.CK.get(i * CKB + m * 230 + k * 46 + j)
 ckSh(State hmS, int i, int j) => hmS.s1.CK.get(i * CKB + 460 + j)
 ckAt(State hmS, int i, int m, int k, int j, float f) =>
@@ -552,9 +587,9 @@ dayType(State hmS, int k, int pk) =>
     bool hol = false
     if dw >= 2 and dw <= 5
         for j = 1 to 6 - dw
-            if hmS.s1.NP.includes(addDays(k, j))
+            if (hmS.s1.NP.binary_search(addDays(k, j)) >= 0)
                 hol := true
-    hmS.s1.FO.includes(k) ? 0 : hmS.s1.NP.includes(k) ? 1 : hmS.s1.CP.includes(k) ? 2 : hmS.s1.FO.includes(pk) ? 3 : hmS.s1.FO.includes(addDays(k, 1)) ? 4 : hol ? 5 : 6
+    (hmS.s1.FO.binary_search(k) >= 0) ? 0 : (hmS.s1.NP.binary_search(k) >= 0) ? 1 : (hmS.s1.CP.binary_search(k) >= 0) ? 2 : (hmS.s1.FO.binary_search(pk) >= 0) ? 3 : (hmS.s1.FO.binary_search(addDays(k, 1)) >= 0) ? 4 : hol ? 5 : 6
 typeShort(int ty) =>
     switch ty
         0 => "FOMC"
@@ -572,9 +607,6 @@ nextOf(array<int> a, int k) =>
             break
     r
 inDays(int k, int today) => int(math.round((keyTime(k) - keyTime(today)) / 86400000.0))
-whenTxt(int k, int today) =>
-    int dd = inDays(k, today)
-    fmtDay(k) + (dd == 0 ? " · today" : dd == 1 ? " · tomorrow" : " · in " + str.tostring(dd) + "d")
 pctQ(float x, float q10, float q25, float q50, float q75, float q90) =>
     float p = na
     if not na(x) and not na(q10) and not na(q90)
@@ -601,7 +633,7 @@ ownTy(int k) =>
     switch k
         0 => 1
         => 6
-talIs(State hmS, int k, int pk) => hmS.s1.NP.includes(k)
+talIs(State hmS, int k, int pk) => (hmS.s1.NP.binary_search(k) >= 0)
 ownCk(int k) =>
     switch k
         0 => 0
@@ -617,14 +649,13 @@ ckN(State hmS, int k) =>
         1 => hmS.s1.isES ? "1416" : hmS.s1.isRTY ? "1430" : "1342"
         => ""
 ownProfile(State hmS, int tk, int pk, int today) =>
-    bool now = hmS.s1.NP.includes(tk)
+    bool now = (hmS.s1.NP.binary_search(tk) >= 0)
     int  rf  = na(tk) ? today : math.max(tk, today)
     [0, now, now ? tk : nextOf(hmS.s1.NP, rf)]
 ownNext(State hmS, int today) =>
     int n1 = nextOf(hmS.s1.NP, today)
     ["NFP 08:30", n1, "then", na(n1) ? na : nextOf(hmS.s1.NP, addDays(n1, 1))]
 fdSg(float v, string f) => na(v) ? "—" : (v >= 0 ? "+" : "−") + str.tostring(math.abs(v), f)
-vzSg(float v) => na(v) ? "—" : (v >= 0 ? "+" : "−") + str.tostring(math.abs(v), format.mintick)
 vzAr(float v) => na(v) or v == 0 ? "·" : v > 0 ? "▲" : "▼"
 vh(int i) => str.substring(VH, i, i + 1) == "1"
 ctxOf(State hmS, Feed hmF, float c, float h, float l) =>
@@ -651,6 +682,48 @@ trimT(State hmS, label t, int e) =>
         hmS.s2.GT.push(t)
         hmS.s2.GTE.push(e)
     t
+rbMult(int ty) => ty == 1 ? 1.16 : ty == 2 ? 1.14 : ty == 3 ? 1.29 : ty == 4 ? 0.91 : ty == 6 ? 0.97 : 1.0
+ckTy(int i) => i == 0 ? 1 : 6
+rbSc(State hmS, Cfg hmC, Feed hmF, int i) => hmC.rbSize and hmS.s1.AN == 0 and hmS.s2.rbR > 0 and ck(hmS, i, 0, 2, 45) > 0 ? rbMult(ckTy(i)) * hmS.s2.rbR / ck(hmS, i, 0, 2, 45) : hmS.s1.tdO * hmF.ADRtd
+rbBands(State hmS, Cfg hmC, float hi, float lo, float R, float sx, int r, int t0, int t1, string nm, string tip) =>
+    if R > 0 and hi > lo and t1 > t0
+        for i = 0 to 3
+            float d = hmS.s2.RBQ.get(r * 4 + i) * sx * R
+            if hi - lo < d
+                color c = color.new(hmC.cRB, 15 + 15 * i)
+                string s = nm + (i == 0 ? " p25" : i == 1 ? " p50" : i == 2 ? " p75" : " p90")
+                hmS.s2.RBL.push(line.new(t0, lo + d, t1, lo + d, xloc = xloc.bar_time, color = c, style = i == 1 ? line.style_solid : line.style_dashed, force_overlay = true))
+                hmS.s2.RBL.push(line.new(t0, hi - d, t1, hi - d, xloc = xloc.bar_time, color = c, style = i == 1 ? line.style_solid : line.style_dashed, force_overlay = true))
+                hmS.s2.RBT.push(label.new(t1, lo + d, s + " ↑", xloc = xloc.bar_time, color = #00000000, textcolor = c, style = label.style_label_left, size = size.tiny, tooltip = tip, force_overlay = true))
+                hmS.s2.RBT.push(label.new(t1, hi - d, s + " ↓", xloc = xloc.bar_time, color = #00000000, textcolor = c, style = label.style_label_left, size = size.tiny, tooltip = tip, force_overlay = true))
+    true
+_islast_1(State hmS, Cfg hmC) =>
+    for l in hmS.s2.RBL
+        l.delete()
+    for t in hmS.s2.RBT
+        t.delete()
+    hmS.s2.RBL.clear()
+    hmS.s2.RBT.clear()
+    bool sh_ = not na(hmS.s2.rbK) and keyTime(hmS.s2.rbK) > timenow - hmC.markD * 86400000
+    string mw = hmC.rbBand == "Window + post-release" or hmC.rbBand == "Window only" ? "w" : ""
+    string mp = hmC.rbBand == "Window + post-release" or hmC.rbBand == "Post-release only" ? "p" : ""
+    int tEnd = keyAt(hmS.s2.rbK, 1020)
+    if sh_ and mw == "w" and not na(hmS.s2.rbWH)
+        rbBands(hmS, hmC, hmS.s2.rbWH, hmS.s2.rbWL, hmS.s2.rbRd, 1.0, 0, keyAt(hmS.s2.rbK, RB_W0), math.min(keyAt(hmS.s2.rbK, RB_W1), time), "win", "Completion bands of the 08:30–08:59 range: p25 / p50 / p75 / p90 of it on NFP days, 0.30/0.42/0.57/0.77 R (NQ + ES 2018–24). R = " + pf(hmS.s2.rbRd) + " pts.")
+    if sh_ and mp == "p" and not na(hmS.s2.rbH)
+        rbBands(hmS, hmC, hmS.s2.rbH, hmS.s2.rbL, hmS.s2.rbRd, hmC.rbRx ? hmS.s2.rbSx : 1.0, 1, keyAt(hmS.s2.rbK, RB_W1), math.min(tEnd, time), "post", "Completion bands of the range since 08:30: p25 / p50 / p75 / p90 on NFP days, 0.79/1.05/1.33/1.58 R (NQ + ES 2018–24)" + (hmC.rbRx and hmS.s2.rbZd ? ", × " + str.tostring(hmS.s2.rbSx, "0.00") + " from ZN's first five minutes" : "") + ". R = " + pf(hmS.s2.rbRd) + " pts.")
+    if hmC.rbTag and sh_ and not na(hmS.s2.rbP0)
+        float dU = hmS.s2.rbPH - hmS.s2.rbP0
+        float dD = hmS.s2.rbP0 - hmS.s2.rbPL
+        float pN = dU + dD > 0 ? math.max(dU, dD) / (dU + dD) : na
+        string tg = na(pN) ? "" : (dU < dD ? "high" : "low") + " first · " + str.tostring(pN * 100, "0") + "%"
+        string tt = "The session's nearer side at the minute before the release (" + (dU < dD ? "its high, " + pf(dU) : "its low, " + pf(dD)) + " pts away) and the odds a random walk gives it of going first, d_far ÷ (d_near + d_far). On 2025–26 NFP days these odds beat a flat rate by 30% (Brier); distance is all they are: release days showed no pull to the nearer side."
+        hmS.s2.RBT.push(label.new(hmS.s2.rbT0, hmS.s2.rbP0, tg, xloc = xloc.bar_time, color = #00000000, textcolor = hmC.cRB, style = label.style_label_right, size = size.tiny, tooltip = tt, force_overlay = true))
+        int kI = hmS.s1.tfM == 1 ? 0 : hmS.s1.tfM == 2 ? 1 : hmS.s1.tfM == 3 ? 2 : hmS.s1.tfM == 5 ? 3 : -1
+        if kI >= 0
+            bool lo_ = hmS.s2.rbUp
+            hmS.s2.RBT.push(label.new(hmS.s2.rbT0, hmS.s2.rbFX, "◆ " + (lo_ ? "release low" : "release high"), xloc = xloc.bar_time, color = #00000000, textcolor = hmC.cRB, style = lo_ ? label.style_label_upper_left : label.style_label_lower_left, size = size.tiny, tooltip = "The first bar's far end (" + str.tostring(hmS.s1.tfM) + " min): the post-release " + (lo_ ? "low" : "high") + " was already in by then on " + str.tostring(hmS.s2.RBX.get(kI) * 100, "0") + "% of NFP days in 2018–24 and " + str.tostring(hmS.s2.RBX.get(4 + kI) * 100, "0") + "% in 2025–26 (normal days " + str.tostring(hmS.s2.RBX.get(12 + kI) * 100, "0") + "%). That first bar did a median " + str.tostring(hmS.s2.RBX.get(8 + kI) * 100, "0") + "% of the range from the release to 17:00, so most of the move is still to come.", force_overlay = true))
+    true
 kPath(State hmS, int i, int m, int k, int t0, float sc, color lc, int lw, string ls) =>
     array<chart.point> pts = array.new<chart.point>()
     pts.push(chart.point.from_time(t0, 0.0))
@@ -665,7 +738,7 @@ kBand(State hmS, int i, int m, int kUp, int kDn, int t0, float sc, color fc) =>
     for j = 45 to 0
         pts.push(chart.point.from_time(t0 + (j + 1) * 1800000, ck(hmS, i, m, kDn, j) * sc))
     polyline.new(pts, curved = false, closed = true, xloc = xloc.bar_time, line_color = #00000000, fill_color = fc)
-drawCore1(State hmS, Cfg hmC) =>
+drawCore1(State hmS, Cfg hmC, Feed hmF) =>
     if (barstate.islast and hmC.on)
         for p in hmS.s2.KP
             p.delete()
@@ -688,8 +761,8 @@ drawCore1(State hmS, Cfg hmC) =>
             hmS.s2.KP.push(kPath(hmS, hmS.s2.ckI, hmS.s2.mSel, 2, t0, hmS.s2.scP, ce, 2, line.style_solid))
             hmS.s2.KT.push(label.new(tE, ck(hmS, hmS.s2.ckI, hmS.s2.mSel, 2, 45) * hmS.s2.scP, ckName(hmS.s2.ckI) + " median " + pf(ck(hmS, hmS.s2.ckI, hmS.s2.mSel, 2, 45) * hmS.s2.scP), xloc = xloc.bar_time, color = #00000000, textcolor = ce, style = label.style_label_left, size = size.tiny))
             if hmC.kRef
-                hmS.s2.KP.push(kPath(hmS, iR, hmS.s2.mSel, 2, t0, hmS.s2.scP, cR, 1, line.style_dashed))
-                hmS.s2.KT.push(label.new(tE, ck(hmS, iR, hmS.s2.mSel, 2, 45) * hmS.s2.scP, ckName(iR) + (hmS.s2.ckEv ? "" : " (next)") + " " + pf(ck(hmS, iR, hmS.s2.mSel, 2, 45) * hmS.s2.scP), xloc = xloc.bar_time, color = #00000000, textcolor = cR, style = label.style_label_left, size = size.tiny))
+                hmS.s2.KP.push(kPath(hmS, iR, hmS.s2.mSel, 2, t0, rbSc(hmS, hmC, hmF, iR), cR, 1, line.style_dashed))
+                hmS.s2.KT.push(label.new(tE, ck(hmS, iR, hmS.s2.mSel, 2, 45) * rbSc(hmS, hmC, hmF, iR), ckName(iR) + (hmS.s2.ckEv ? "" : " (next)") + " " + pf(ck(hmS, iR, hmS.s2.mSel, 2, 45) * rbSc(hmS, hmC, hmF, iR)), xloc = xloc.bar_time, color = #00000000, textcolor = cR, style = label.style_label_left, size = size.tiny))
             for s in str.split(REL, ",")
                 float rm = str.tonumber(s)
                 if not na(rm)
@@ -775,6 +848,18 @@ talAcc(array<float> acc, int t_, int r_, float g_, float p_) =>
         acc.set(7, acc.get(7) + math.abs(g_))
         acc.set(8, acc.get(8) + (na(p_) ? 0.0 : math.abs(p_)))
         acc.set(9, acc.get(9) + (g_ > 0 ? 1 : 0))
+_isfirst_2(State hmS) =>
+    string src = hmS.s1.isES ? TAL_ES : hmS.s1.isRTY ? TAL_RTY : hmS.s1.isNQ ? TAL_NQ : ""
+    if src != ""
+        for rec in str.split(src, ";")
+            array<string> f = str.split(rec, ",")
+            if f.size() >= 3
+                hmS.s3.TEd.push(int(str.tonumber(f.get(0))))
+                hmS.s3.TEt.push(int(str.tonumber(f.get(1))))
+                hmS.s3.TEr.push(int(str.tonumber(f.get(2))))
+                hmS.s3.TEg.push(f.size() > 3 ? str.tonumber(f.get(3)) : na)
+                hmS.s3.TEp.push(f.size() > 4 ? str.tonumber(f.get(4)) : na)
+    true
 drawCore2(State hmS, Cfg hmC, Feed hmF) =>
     if (barstate.islast and hmC.on)
         clearRight(hmS)
@@ -804,12 +889,12 @@ drawCore2(State hmS, Cfg hmC, Feed hmF) =>
                         seq := (hmS.s1.LTt.get(i) > 0 ? "▲" : hmS.s1.LTt.get(i) < 0 ? "▼" : "·") + seq
                         d0 := hmS.s1.LTd.get(i)
             int oldest = hmS.s1.LTd.size() > 0 ? hmS.s1.LTd.get(0) : 99999999
-            if hmS.s2.TEd.size() > 0
-                for i = hmS.s2.TEd.size() - 1 to 0
-                    if acc.get(0) < hmC.talN and hmS.s2.TEd.get(i) < oldest
-                        talAcc(acc, hmS.s2.TEt.get(i), hmS.s2.TEr.get(i), hmS.s2.TEg.get(i), hmS.s2.TEp.get(i))
-                        seq := (hmS.s2.TEt.get(i) > 0 ? "▲" : hmS.s2.TEt.get(i) < 0 ? "▼" : "·") + seq
-                        d0 := hmS.s2.TEd.get(i)
+            if hmS.s3.TEd.size() > 0
+                for i = hmS.s3.TEd.size() - 1 to 0
+                    if acc.get(0) < hmC.talN and hmS.s3.TEd.get(i) < oldest
+                        talAcc(acc, hmS.s3.TEt.get(i), hmS.s3.TEr.get(i), hmS.s3.TEg.get(i), hmS.s3.TEp.get(i))
+                        seq := (hmS.s3.TEt.get(i) > 0 ? "▲" : hmS.s3.TEt.get(i) < 0 ? "▼" : "·") + seq
+                        d0 := hmS.s3.TEd.get(i)
         int    nT   = int(acc.get(0))
         int    uT   = int(acc.get(1))
         int    dT_  = int(acc.get(2))
@@ -819,7 +904,7 @@ drawCore2(State hmS, Cfg hmC, Feed hmF) =>
         float  gAvg = nG > 0 ? acc.get(6) / nG : na
         float  gAbs = nG > 0 ? acc.get(7) / nG : na
         string since = na(d0) ? "" : " since " + str.format_time(keyTime(d0), "MMM yyyy", TZ)
-        string srcT = hmS.s2.TEd.size() > 0 ? " Built-in " + hmS.s1.symR + " records run to " + str.format_time(keyTime(hmS.s1.talEnd), "dd MMM yyyy", TZ) + "; later days, and any this chart loads itself, come from the chart's own bars." : " Records come from this chart's own bars (built-in history covers NQ / MNQ, ES / MES and RTY / M2K)."
+        string srcT = hmS.s3.TEd.size() > 0 ? " Built-in " + hmS.s1.symR + " records run to " + str.format_time(keyTime(hmS.s1.talEnd), "dd MMM yyyy", TZ) + "; later days, and any this chart loads itself, come from the chart's own bars." : " Records come from this chart's own bars (built-in history covers NQ / MNQ, ES / MES and RTY / M2K)."
         string tTip = "Trading day (18:00 → 17:00) close vs open on the last " + str.tostring(nT) + " " + TAL_NAME + " days" + since + ", oldest → newest: " + seq + ". RTH (09:30 → 16:14): ▲ " + str.tostring(uR) + " ▼ " + str.tostring(dR_) + ". A tally, not a forecast: across 2018–26 the up-close rate on these days was not different from normal days." + srcT
         string gTip = "RTH gap = 09:30 open − prior trading day's 16:14 close. Average over the last " + str.tostring(nG) + " " + TAL_NAME + " days: " + (na(gAvg) ? "—" : pf(gAvg)) + " pts; average size " + (na(gAbs) ? "—" : pf(gAbs) + " pts (" + str.tostring(acc.get(8) / nG, "0.00") + "%)") + "; gapped up on " + str.tostring(int(acc.get(9))) + " of " + str.tostring(nG) + "."
         string nxT  = na(n1k) ? "beyond loaded dates" : "NFP " + str.format_time(keyTime(n1k), "dd MMM", TZ) + (n1k == today ? " · today" : " · " + str.tostring(inDays(n1k, today)) + "d") + (warn ? " · UPDATE" : "")
@@ -860,7 +945,7 @@ drawCore2B(State hmS, Cfg hmC, Feed hmF) =>
             string eN   = ckName(hmS.s2.ckEvI)
             string nowT = hhmm(int(math.min(1439.0, (hmS.s2.elM + hmS.s1.tfM + 1080) % 1440)))
             int    r0   = hmS.s2.tkO
-            cardHead(hmS, hmS.s2.TK, r0, hmC.cGh, dot + " " + "DESGARRÓN · CLOCK · " + nowT + " ET", "Today's running range (or net move) from the 18:00 open against the same time of day on " + bN + " days, 2018–26: paths from " + ckN(hmS, hmS.s2.ckI) + " " + bN + " days" + (hmS.s2.ckI != NCK - 1 ? " and " + ckN(hmS, NCK - 1) + " normal days" : "") + ", half-hour steps, scaled by today's ADR20" + (hmS.s2.scP > 0 ? " (" + pf(hmS.s2.scP) + " pts)." : "."), hmS.s2.ckEv ? eN + " DAY" : "NORMAL", hmS.s2.ckEv ? hmC.cGh : #ffffff, hmS.s2.ckEv ? #ffffff : color.new(#000000, 55))
+            cardHead(hmS, hmS.s2.TK, r0, hmC.cGh, dot + " " + "DESGARRÓN · CLOCK · " + nowT + " ET", "Today's running range (or net move) from the 18:00 open against the same time of day on " + bN + " days, 2018–26: paths from " + ckN(hmS, hmS.s2.ckI) + " " + bN + " days" + (hmS.s2.ckI != NCK - 1 ? " and " + ckN(hmS, NCK - 1) + " normal days" : "") + ", half-hour steps, scaled by " + (hmC.rbSize and hmS.s1.AN == 0 and hmS.s2.rbR > 0 ? "R × the day's multiplier (R " + pf(hmS.s2.rbR) + " pts)." : "today's ADR20" + (hmS.s2.scP > 0 ? " (" + pf(hmS.s2.scP) + " pts)." : ".")), hmS.s2.ckEv ? eN + " DAY" : "NORMAL", hmS.s2.ckEv ? hmC.cGh : #ffffff, hmS.s2.ckEv ? #ffffff : color.new(#000000, 55))
             if not hmS.s2.clkTF or na(hmS.s2.vAdr)
                 cardRow(hmS, hmS.s2.TK, r0 + 1, hmC.cGh, "CLOCK", false, not hmS.s2.clkTF ? "needs an intraday chart ≤ 60 min" : "needs 15+ days of history", "", "", "")
                 cardRow(hmS, hmS.s2.TK, r0 + 2, hmC.cGh, "", false, "", "", "", "")
@@ -924,8 +1009,8 @@ dxPill(State hmS, float dv, float sv, float thr) =>
 drawSg(State hmS, Cfg hmC, Feed hmF) =>
     if (barstate.islast and hmC.on) and hmC.showSg and not na(hmS.s2.TV)
         string dot  = barstate.isrealtime ? (hmF.beat % 2 == 0 ? "●" : "○") : "◆"
-        int    z    = hmS.s2.uZ
-        float  a    = hmS.s2.uA
+        int    z    = hmS.s3.uZ
+        float  a    = hmS.s3.uA
         float  e1   = hmS.s1.VS.get(2 * z) * a
         float  e2   = hmS.s1.VS.get(6 + 2 * z) * a
         float  eA   = hmS.s1.VS.get(12 + 2 * z) * a
@@ -938,22 +1023,22 @@ drawSg(State hmS, Cfg hmC, Feed hmF) =>
         [t2, f2, b2] = dxPill(hmS, hmS.s3.dv2, hmS.s3.sv2, 0.22)
         string zW   = z == 2 ? "PREMIUM" : z == 0 ? "DISCOUNT" : "MIDDLE"
         string dayT = hmS.s1.vzF ? "NFP TODAY" : na(hmS.s3.uDd) ? "NFP —" : "NFP IN " + str.tostring(hmS.s3.uDd) + "D"
-        int    oi   = na(hmS.s2.uOc) ? 0 : 4 * (hmS.s2.uOc - 1)
-        string ocT  = na(hmS.s2.uOc) ? "" : "Octant " + str.tostring(hmS.s2.uOc) + " of 8 (n " + str.tostring(hmS.s1.OC.get(oi), "0") + "): range after 08:30 " + str.tostring(hmS.s1.OC.get(oi + 1), "0.00") + " ADR, new high " + str.tostring(hmS.s1.OC.get(oi + 2), "0") + "%, new low " + str.tostring(hmS.s1.OC.get(oi + 3), "0") + "%. "
-        string mTp  = "Price at " + (na(hmS.s2.uP) ? "—" : p0(hmS.s2.uP)) + " of the month's range so far (" + (hmS.s2.fzS ? "08:29" : "live") + "): " + zW + ". " + ocT + hmS.s1.TXA.get(hmS.s1.VZT_MON)
-        string oTp  = "Month's open " + pf(hmF.mtO) + ": " + fdSg(hmS.s2.uM, "0.0") + " ADR (" + sgS(hmS.s2.uM * a) + " pts). " + VZT_MO
-        string pdT  = na(hmS.s2.uD) ? "prior day —" : hmS.s2.uD > 0 ? "above PDH " + sgS(hmS.s2.uD * a) : hmS.s2.uD < 0 ? "below PDL " + sgS(hmS.s2.uD * a) : "inside prior day"
-        string vxT  = na(hmS.s2.uV) ? "VIX —" : "VIX " + str.tostring(hmF.vxC, "0.0") + " · " + fdSg(100 * hmS.s2.uV, "0") + "% vs 20d"
+        int    oi   = na(hmS.s3.uOc) ? 0 : 4 * (hmS.s3.uOc - 1)
+        string ocT  = na(hmS.s3.uOc) ? "" : "Octant " + str.tostring(hmS.s3.uOc) + " of 8 (n " + str.tostring(hmS.s1.OC.get(oi), "0") + "): range after 08:30 " + str.tostring(hmS.s1.OC.get(oi + 1), "0.00") + " ADR, new high " + str.tostring(hmS.s1.OC.get(oi + 2), "0") + "%, new low " + str.tostring(hmS.s1.OC.get(oi + 3), "0") + "%. "
+        string mTp  = "Price at " + (na(hmS.s3.uP) ? "—" : p0(hmS.s3.uP)) + " of the month's range so far (" + (hmS.s3.fzS ? "08:29" : "live") + "): " + zW + ". " + ocT + hmS.s1.TXA.get(hmS.s1.VZT_MON)
+        string oTp  = "Month's open " + pf(hmF.mtO) + ": " + fdSg(hmS.s3.uM, "0.0") + " ADR (" + sgS(hmS.s3.uM * a) + " pts). " + VZT_MO
+        string pdT  = na(hmS.s3.uD) ? "prior day —" : hmS.s3.uD > 0 ? "above PDH " + sgS(hmS.s3.uD * a) : hmS.s3.uD < 0 ? "below PDL " + sgS(hmS.s3.uD * a) : "inside prior day"
+        string vxT  = na(hmS.s3.uV) ? "VIX —" : "VIX " + str.tostring(hmF.vxC, "0.0") + " · " + fdSg(100 * hmS.s3.uV, "0") + "% vs 20d"
         bool   zH   = hlH(42 + 2 * z) or vh(18 + 2 * z)
         int    r    = hmS.s2.tvO
         if not hmS.s2.mob
             cardHead(hmS, hmS.s2.TV, r, hmC.cGh, dot + " NFP STAGES · " + hmS.s1.symTag, hmS.s1.TXA.get(hmS.s1.VZT_HD), zW, hmS.s3.zFg, hmS.s3.zBg)
-            cardSub(hmS, hmS.s2.TV, r + 1, hmC.cGh, (hmS.s2.fzS ? "SETUP AT 08:29 · " : "SETUP LIVE · ") + dayT, "ADR", "after")
-            cardRow(hmS, hmS.s2.TV, r + 2, hmC.cGh, "MONTH", zH, octBar(hmS.s2.uOc) + " O" + (na(hmS.s2.uOc) ? "—" : str.tostring(hmS.s2.uOc)), na(hmS.s2.uP) ? "—" : p0(hmS.s2.uP), hl(hmS, 42 + 2 * z), mTp, z == 1 ? na : hmS.s3.zBg, hmS.s1.cSub)
-            cardRow(hmS, hmS.s2.TV, r + 3, hmC.cGh, "MO", vh(48 + hmS.s2.uMo), "vs month open " + sgS(hmS.s2.uM * a), fdSg(hmS.s2.uM, "0.0"), rg(hmS, 48 + hmS.s2.uMo), oTp, hmS.s2.uMo == 0 ? hmS.s1.cHot : hmS.s2.uMo == 2 ? hmS.s1.cCold : na, hmS.s1.cSub)
-            cardRow(hmS, hmS.s2.TV, r + 4, hmC.cGh, "PD", hlH(30 + 2 * hmS.s2.uPg), pdT, hmS.s2.uPg == 1 ? "" : fdSg(hmS.s2.uD, "0.0"), hl(hmS, 30 + 2 * hmS.s2.uPg), hmS.s1.TXA.get(hmS.s1.VZT_PD), na, hmS.s1.cSub)
-            cardRow(hmS, hmS.s2.TV, r + 5, hmC.cGh, "18:00", hlH(36 + 2 * hmS.s3.uSg), "since 18:00 " + sgS(hmS.s2.uS * a), fdSg(hmS.s2.uS, "0.0"), hl(hmS, 36 + 2 * hmS.s3.uSg), hmS.s1.TXA.get(hmS.s1.VZT_18), hmS.s3.uSg == 0 ? hmS.s2.cDisc : hmS.s3.uSg == 2 ? hmS.s2.cPrem : na, hmS.s1.cSub)
-            cardRow(hmS, hmS.s2.TV, r + 6, hmC.cGh, "WEEK", vh(54 + hmS.s3.uWg), "week in " + sgS(hmS.s2.uW * a), fdSg(hmS.s2.uW, "0.0"), rg(hmS, 54 + hmS.s3.uWg), hmS.s1.TXA.get(hmS.s1.VZT_WK), hmS.s3.uWg == 0 ? hmS.s2.cDisc : hmS.s3.uWg == 2 ? hmS.s2.cPrem : na, hmS.s1.cSub)
+            cardSub(hmS, hmS.s2.TV, r + 1, hmC.cGh, (hmS.s3.fzS ? "SETUP AT 08:29 · " : "SETUP LIVE · ") + dayT, "ADR", "after")
+            cardRow(hmS, hmS.s2.TV, r + 2, hmC.cGh, "MONTH", zH, octBar(hmS.s3.uOc) + " O" + (na(hmS.s3.uOc) ? "—" : str.tostring(hmS.s3.uOc)), na(hmS.s3.uP) ? "—" : p0(hmS.s3.uP), hl(hmS, 42 + 2 * z), mTp, z == 1 ? na : hmS.s3.zBg, hmS.s1.cSub)
+            cardRow(hmS, hmS.s2.TV, r + 3, hmC.cGh, "MO", vh(48 + hmS.s3.uMo), "vs month open " + sgS(hmS.s3.uM * a), fdSg(hmS.s3.uM, "0.0"), rg(hmS, 48 + hmS.s3.uMo), oTp, hmS.s3.uMo == 0 ? hmS.s1.cHot : hmS.s3.uMo == 2 ? hmS.s1.cCold : na, hmS.s1.cSub)
+            cardRow(hmS, hmS.s2.TV, r + 4, hmC.cGh, "PD", hlH(30 + 2 * hmS.s3.uPg), pdT, hmS.s3.uPg == 1 ? "" : fdSg(hmS.s3.uD, "0.0"), hl(hmS, 30 + 2 * hmS.s3.uPg), hmS.s1.TXA.get(hmS.s1.VZT_PD), na, hmS.s1.cSub)
+            cardRow(hmS, hmS.s2.TV, r + 5, hmC.cGh, "18:00", hlH(36 + 2 * hmS.s3.uSg), "since 18:00 " + sgS(hmS.s3.uS * a), fdSg(hmS.s3.uS, "0.0"), hl(hmS, 36 + 2 * hmS.s3.uSg), hmS.s1.TXA.get(hmS.s1.VZT_18), hmS.s3.uSg == 0 ? hmS.s2.cDisc : hmS.s3.uSg == 2 ? hmS.s2.cPrem : na, hmS.s1.cSub)
+            cardRow(hmS, hmS.s2.TV, r + 6, hmC.cGh, "WEEK", vh(54 + hmS.s3.uWg), "week in " + sgS(hmS.s3.uW * a), fdSg(hmS.s3.uW, "0.0"), rg(hmS, 54 + hmS.s3.uWg), hmS.s1.TXA.get(hmS.s1.VZT_WK), hmS.s3.uWg == 0 ? hmS.s2.cDisc : hmS.s3.uWg == 2 ? hmS.s2.cPrem : na, hmS.s1.cSub)
             cardRow(hmS, hmS.s2.TV, r + 7, hmC.cGh, "VIX", vh(51 + hmS.s3.uVg), vxT, "", rg(hmS, 51 + hmS.s3.uVg), hmS.s1.TXA.get(hmS.s1.VZT_VX), na, hmS.s1.cSub)
             if hmS.s3.stS
                 cardSub(hmS, hmS.s2.TV, r + 8, hmS.s2.cDxc, "LIVE · vs DXY", "×typ", "DXY")
@@ -969,7 +1054,7 @@ drawSg(State hmS, Cfg hmC, Feed hmF) =>
                 cardRow(hmS, hmS.s2.TV, r + 11, hmC.cGh, "S1/S2", false, "08:30–08:50 / –09:30", "±" + sgP(e1) + "/" + sgP(e2), "±" + sgP(hmS.s1.VS.get(1 + 2 * z) * a) + "/" + sgP(hmS.s1.VS.get(7 + 2 * z) * a), hmS.s1.TXA.get(hmS.s1.VZT_E) + (hmS.s1.isES ? " " + VZT_MN : ""))
         else
             cardHead(hmS, hmS.s2.TV, r, hmC.cGh, dot + " NFP · " + hmS.s1.symTag + (hmS.s1.vzF or na(hmS.s3.uDd) ? "" : " · " + str.tostring(hmS.s3.uDd) + "D"), hmS.s1.TXA.get(hmS.s1.VZT_HD), zWd(z), hmS.s3.zFg, hmS.s3.zBg)
-            cardRow(hmS, hmS.s2.TV, r + 1, hmC.cGh, "MO", zH, octBar(hmS.s2.uOc) + " " + (na(hmS.s2.uP) ? "—" : p0(hmS.s2.uP)), fdSg(hmS.s2.uM, "0.0"), hl(hmS, 42 + 2 * z), mTp + " " + oTp, hmS.s2.uMo == 0 ? hmS.s1.cHot : hmS.s2.uMo == 2 ? hmS.s1.cCold : na)
+            cardRow(hmS, hmS.s2.TV, r + 1, hmC.cGh, "MO", zH, octBar(hmS.s3.uOc) + " " + (na(hmS.s3.uP) ? "—" : p0(hmS.s3.uP)), fdSg(hmS.s3.uM, "0.0"), hl(hmS, 42 + 2 * z), mTp + " " + oTp, hmS.s3.uMo == 0 ? hmS.s1.cHot : hmS.s3.uMo == 2 ? hmS.s1.cCold : na)
             if hmS.s3.stS
                 bool in2 = not na(hmS.s1.s2O)
                 cardRow(hmS, hmS.s2.TV, r + 2, hmC.cGh, in2 ? "S2" : "S1", false, in2 ? liveTx(hmS.s3.sv2, hmS.s3.dv2) : liveTx(hmS.s3.sv1, hmS.s3.dv1), na(in2 ? r2 : r1) ? "" : x2(in2 ? r2 : r1), "", hmS.s1.TXA.get(hmS.s1.VZT_LV))
@@ -977,14 +1062,14 @@ drawSg(State hmS, Cfg hmC, Feed hmF) =>
                 cardRow(hmS, hmS.s2.TV, r + 3, hmC.cGh, "RANGE", vh(18 + 2 * z), "since 08:30 " + sgP(rq), na(rR) ? "" : x2(rR), "med " + sgP(eR), hmS.s1.TXA.get(hmS.s1.VZT_LV))
             else
                 cardRow(hmS, hmS.s2.TV, r + 2, hmC.cGh, "EXP", vh(18 + 2 * z), "range " + sgP(eR) + " · AM ±" + sgP(eA), sgP(hmS.s1.VS.get(19 + 2 * z) * a), "80%", hmS.s1.TXA.get(hmS.s1.VZT_E))
-                cardRow(hmS, hmS.s2.TV, r + 3, hmC.cGh, "PD", hlH(30 + 2 * hmS.s2.uPg), (hmS.s2.uPg == 0 ? "> PDH " : hmS.s2.uPg == 2 ? "< PDL " : "in PD ") + hl(hmS, 30 + 2 * hmS.s2.uPg), hmS.s2.uPg == 1 ? "" : fdSg(hmS.s2.uD, "0.0"), "", hmS.s1.TXA.get(hmS.s1.VZT_PD))
-            cardRow(hmS, hmS.s2.TV, r + 4, hmC.cGh, "WK·VX", vh(54 + hmS.s3.uWg) or vh(51 + hmS.s3.uVg), "wk " + fdSg(hmS.s2.uW, "0.0") + " · VIX " + fdSg(100 * hmS.s2.uV, "0") + "%", rg(hmS, 54 + hmS.s3.uWg), rg(hmS, 51 + hmS.s3.uVg), hmS.s1.TXA.get(hmS.s1.VZT_WK) + " " + hmS.s1.TXA.get(hmS.s1.VZT_VX))
+                cardRow(hmS, hmS.s2.TV, r + 3, hmC.cGh, "PD", hlH(30 + 2 * hmS.s3.uPg), (hmS.s3.uPg == 0 ? "> PDH " : hmS.s3.uPg == 2 ? "< PDL " : "in PD ") + hl(hmS, 30 + 2 * hmS.s3.uPg), hmS.s3.uPg == 1 ? "" : fdSg(hmS.s3.uD, "0.0"), "", hmS.s1.TXA.get(hmS.s1.VZT_PD))
+            cardRow(hmS, hmS.s2.TV, r + 4, hmC.cGh, "WK·VX", vh(54 + hmS.s3.uWg) or vh(51 + hmS.s3.uVg), "wk " + fdSg(hmS.s3.uW, "0.0") + " · VIX " + fdSg(100 * hmS.s3.uV, "0") + "%", rg(hmS, 54 + hmS.s3.uWg), rg(hmS, 51 + hmS.s3.uVg), hmS.s1.TXA.get(hmS.s1.VZT_WK) + " " + hmS.s1.TXA.get(hmS.s1.VZT_VX))
     true
 drawHy(State hmS, Cfg hmC, Feed hmF) =>
     if (barstate.islast and hmC.on) and hmS.s1.showHy and not na(hmS.s2.TH)
         string dot = barstate.isrealtime ? (hmF.beat % 2 == 0 ? "●" : "○") : "◆"
-        int    z   = hmS.s2.uZ
-        float  a   = hmS.s2.uA
+        int    z   = hmS.s3.uZ
+        float  a   = hmS.s3.uA
         int    r   = hmS.s2.thO
         float  eR  = hmS.s1.VS.get(18 + 2 * z) * a
         // size: the month's group, then the other held size groups and whether they agree (bigger / smaller than all NFP days)
@@ -992,11 +1077,11 @@ drawHy(State hmS, Cfg hmC, Feed hmF) =>
         string tgN = ""
         int    bg_ = z == 0 ? 1 : 0
         int    sm_ = z == 2 ? 1 : 0
-        if hmS.s2.uMo != 1
-            tg  += (hmS.s2.uMo == 0 ? "MO↑ " : "MO↓ ")
-            tgN += (hmS.s2.uMo == 0 ? "MO↑ " : "MO↓ ") + str.tostring(hmS.s1.VS.get(48 + hmS.s2.uMo), "0.00") + " · "
-            bg_ += hmS.s2.uMo == 2 ? 1 : 0
-            sm_ += hmS.s2.uMo == 0 ? 1 : 0
+        if hmS.s3.uMo != 1
+            tg  += (hmS.s3.uMo == 0 ? "MO↑ " : "MO↓ ")
+            tgN += (hmS.s3.uMo == 0 ? "MO↑ " : "MO↓ ") + str.tostring(hmS.s1.VS.get(48 + hmS.s3.uMo), "0.00") + " · "
+            bg_ += hmS.s3.uMo == 2 ? 1 : 0
+            sm_ += hmS.s3.uMo == 0 ? 1 : 0
         if hmS.s3.uVg != 1
             tg  += (hmS.s3.uVg == 0 ? "VIX↑ " : "VIX↓ ")
             tgN += (hmS.s3.uVg == 0 ? "VIX↑ " : "VIX↓ ") + str.tostring(hmS.s1.VS.get(51 + hmS.s3.uVg), "0.00") + " · "
@@ -1007,7 +1092,7 @@ drawHy(State hmS, Cfg hmC, Feed hmF) =>
             tgN += (hmS.s3.uWg == 0 ? "WK↑ " : "WK↓ ") + str.tostring(hmS.s1.VS.get(54 + hmS.s3.uWg), "0.00") + " · "
             bg_ += hmS.s3.uWg == 2 ? 1 : 0
             sm_ += hmS.s3.uWg == 0 ? 1 : 0
-        if hmS.s2.uPg == 2
+        if hmS.s3.uPg == 2
             tg  += "<PDL "
             tgN += "<PDL 1.29 · "
             bg_ += 1
@@ -1018,8 +1103,8 @@ drawHy(State hmS, Cfg hmC, Feed hmF) =>
         string agr = bg_ > 0 and sm_ == 0 ? "BIGGER" : sm_ > 0 and bg_ == 0 ? "SMALLER" : bg_ > 0 ? "MIXED" : "TYPICAL"
         string agT = "Active today: " + (tgN == "" ? "none" : tgN) + " Range after 08:30 in ADR for each held size group active today (all NFP days 0.95): MO = more than 1 ADR from the month's open, VIX = more than 10% from its 20-day average, WK = the week into the release beyond ±0.5 ADR, <PDL = below the prior day's low, 18↓ = down more than 0.4 ADR since 18:00. BIGGER / SMALLER = every active group, the month's position included, points the same way; MIXED = they disagree. " + hmS.s1.TXA.get(hmS.s1.VZT_VX) + " " + hmS.s1.TXA.get(hmS.s1.VZT_WK)
         // extremes after 08:30: the most specific held group (the move since 18:00, then the prior day, then the month)
-        int    xi  = hmS.s3.uSg != 1 ? 36 + 2 * hmS.s3.uSg : hmS.s2.uPg != 1 ? 30 + 2 * hmS.s2.uPg : 42 + 2 * z
-        string xn  = hmS.s3.uSg == 0 ? "18:00↑" : hmS.s3.uSg == 2 ? "18:00↓" : hmS.s2.uPg == 0 ? ">PDH" : hmS.s2.uPg == 2 ? "<PDL" : zWd(z)
+        int    xi  = hmS.s3.uSg != 1 ? 36 + 2 * hmS.s3.uSg : hmS.s3.uPg != 1 ? 30 + 2 * hmS.s3.uPg : 42 + 2 * z
+        string xn  = hmS.s3.uSg == 0 ? "18:00↑" : hmS.s3.uSg == 2 ? "18:00↓" : hmS.s3.uPg == 0 ? ">PDH" : hmS.s3.uPg == 2 ? "<PDL" : zWd(z)
         // ATH CE: fixed at 08:30 on NFP day, else where it would sit now
         bool   ceF = not na(hmS.s2.ceV) and not na(hmS.s2.ceXE) and time < hmS.s2.ceXE
         float  ceX = ceF ? hmS.s2.ceV : hmS.s1.athN > close ? (hmS.s1.athN + close) / 2 : na
@@ -1147,16 +1232,16 @@ export step1(State hmS, Cfg hmC) =>
     if barstate.isfirst
         hmS.s1.NP := parseDates(S_NFP)
     if barstate.isfirst
-        hmS.s1.CK := unpackMilli(hmS.s1.isES ? CK_ES : hmS.s1.isRTY ? CK_RTY : CK_NQ)
+        hmS.s1.CK := _ld_CK(hmS)
     hmS
 // @function Step 2: Today, live
 export step2(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s1.bgLum := 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color)
     hmS.s1.dark := hmC.themeI == "Dark" or (hmC.themeI == "Auto" and hmS.s1.bgLum < 128)
-    hmS.s1.cBg := hmS.s1.dark ? #0e1117 : #ffffff
-    hmS.s1.cTx := hmS.s1.dark ? #e6e9ef : #131722
-    hmS.s1.cSub := hmS.s1.dark ? #9aa3b5 : #4a5163
-    hmS.s1.cMu := hmS.s1.dark ? #5d6476 : #9aa1b2
+    hmS.s1.txC := hmC.txtM == "Custom"                          // View → Text colour: Custom replaces the automatic white / black
+    hmS.s1.cTx := hmS.s1.txC ? hmC.txtCd : hmS.s1.dark ? #e6e9ef : #131722
+    hmS.s1.cSub := hmS.s1.txC ? color.new(hmC.txtCd, 25) : hmS.s1.dark ? #9aa3b5 : #4a5163
+    hmS.s1.cMu := hmS.s1.txC ? color.new(hmC.txtCd, 50) : hmS.s1.dark ? #5d6476 : #9aa1b2
     hmS.s1.cWarn := #ff5252
     hmS.s1.cHot := hmS.s1.dark ? #ff8a65 : #d84315
     hmS.s1.cCold := hmS.s1.dark ? #64b5f6 : #1565c0
@@ -1165,6 +1250,7 @@ export step2(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s1.lbSz := hmC.lblI == "Small" ? size.small : hmC.lblI == "Normal" ? size.normal : size.tiny
     hmS.s1.relM := hmC.relEnd == "08:45" ? 525 : hmC.relEnd == "08:50" ? 530 : hmC.relEnd == "09:30" ? 570 : 540
     hmS.s1.drEM := hmC.drEnd == "11:00" ? 660 : hmC.drEnd == "17:00" ? 1020 : 974
+    hmF.ADRtd := na(hmF.adrD) ? hmF.ADRtd : hmF.adrD
     hmS.s1.tfM := math.max(1, int(timeframe.in_seconds() / 60))
     hmS.s1.mod := hour(time, TZ) * 60 + minute(time, TZ)
     hmS.s1.calK := dateKey(time)
@@ -1252,7 +1338,7 @@ export step3(State hmS, Cfg hmC, Feed hmF) =>
         hmS.s1.VZT_HD := txAdd(hmS, "The NFP release (08:30 ET), led by where price sits in the month's range: discount (bottom quarter), middle or premium (top quarter), the setup that sized NFP days most. SETUP: the month, its open, the prior day, the 18:00 open, the week into the release and VIX (live, then fixed at 08:29). EXPECT: how far NFP days with today's month position moved, at today's ADR20. LIVE (from 08:30): stages 1 and 2 against DXY and the range since 08:30. Figures: NQ + ES + RTY pooled, 2018–26 (293 symbol-days, 99 releases). Green key = held; every other figure describes. No 08:29 feature called the direction.")
     if barstate.isfirst
         hmS.s1.VZT_LV := txAdd(hmS, "Today's stage so far (points from its open) and DXY's move in the same window, in DXY's ADR20. ×typ = against the EXPECT median. ⇄ = the other way to DXY, ⇉ = the same way. BIG = DXY has moved at least 0.42 (stage 1) or 0.22 (stage 2) of its ADR20, about its median release move: then the index went the other way 82% and 71% of the time (pooled, held). RANGE: the range since 08:30 against the median for today's month position.")
-    hmS.s1.vzF := hmS.s1.NP.includes(hmS.s1.calK)
+    hmS.s1.vzF := (hmS.s1.NP.binary_search(hmS.s1.calK) >= 0)
     if ta.change(time("W")) != 0
         hmS.s1.wkX  := bar_index
         hmS.s1.wkOp := open
@@ -1354,7 +1440,7 @@ export step4(State hmS, Cfg hmC) =>
         hmS.s2.GT := array.new<label>()
     if barstate.isfirst
         hmS.s2.GTE := array.new<int>()
-    hmS.s2.cNFP := hmS.s1.NP.includes(hmS.s1.calK)
+    hmS.s2.cNFP := (hmS.s1.NP.binary_search(hmS.s1.calK) >= 0)
     hmS.s2.cOn := hmC.showStr and hmS.s1.recent and hmS.s2.cNFP
     hmS.s2.drE := keyAt(hmS.s1.calK, hmS.s1.drEM)
     if hmS.s2.cNFP and hmS.s1.mod >= 420 and hmS.s1.mod < 540
@@ -1417,7 +1503,7 @@ export step4(State hmS, Cfg hmC) =>
         hmS.s2.d0H.set_x2(time)
         hmS.s2.d0L.set_x2(time)
     hmS
-// @function Step 5: Event clock (indicator pane)
+// @function Step 5: Rikugan blend (Dec 2026)
 export step5(State hmS, Cfg hmC, Feed hmF) =>
     if hmS.s2.cOn
         if hmS.s2.at830 and hmC.showATH and hmC.showCE and not na(hmS.s2.ceV)
@@ -1457,6 +1543,51 @@ export step5(State hmS, Cfg hmC, Feed hmF) =>
             if time >= e
                 hmS.s2.GT.remove(i)
                 hmS.s2.GTE.remove(i)
+    hmS.s2.RB_C := syminfo.root == "NQ" or syminfo.root == "MNQ" ? 1.55 : syminfo.root == "RTY" or syminfo.root == "M2K" ? 1.72 : syminfo.root == "YM" or syminfo.root == "MYM" ? 1.13 : 1.12
+    if hmS.s1.tdSt
+        float v9_ = not na(hmF.r9TC) and hmF.r9TC <= time ? hmF.r9C0 : hmF.r9C1
+        hmS.s2.rbR := v9_ > 0 ? hmS.s2.RB_C * v9_ / 100.0 / math.sqrt(252.0) * open : na
+    if barstate.isfirst
+        hmS.s2.RBQ := array.from(0.302,0.42,0.572,0.772,0.791,1.049,1.335,1.578,0.232,0.379,0.647,1.055,0.774,1.019,1.412,1.722,0.139,0.212,0.336,0.51,0.714,0.937,1.12,1.408,0.325,0.467,0.712,1.016,0.668,0.966,1.334,1.654,0.454,0.591,0.791,1.113)
+    if barstate.isfirst
+        hmS.s2.RBX := array.from(0.228,0.241,0.253,0.272,0.314,0.314,0.314,0.314,0.261,0.285,0.311,0.337,0.059,0.076,0.084,0.098)
+    hmS.s2.rbTF := timeframe.isintraday and timeframe.in_seconds() <= 1800
+    hmS.s2.rbEv := hmS.s2.rbTF and hmS.s1.NP.binary_search(hmS.s1.calK) >= 0
+    if hmS.s2.rbEv and hmS.s1.mod >= RB_A and hmS.s1.mod < 1020 and (hmS.s3.mod_1 < RB_A or hmS.s3.calK_1 != hmS.s1.calK)
+        hmS.s2.rbK  := hmS.s1.calK
+        hmS.s2.rbT0 := time
+        hmS.s2.rbP0 := close[1]
+        hmS.s2.rbPH := hmS.s3.tdH_1
+        hmS.s2.rbPL := hmS.s3.tdL_1
+        hmS.s2.rbUp := close > close[1]
+        hmS.s2.rbFX := hmS.s2.rbUp ? low : high
+        hmS.s2.rbH  := high
+        hmS.s2.rbL  := low
+        hmS.s2.rbWH := na
+        hmS.s2.rbWL := na
+        hmS.s2.rbRd := hmS.s2.rbR
+        hmS.s2.rbZ0 := hmF.znL_1
+        hmS.s2.rbSx := 1.0
+        hmS.s2.rbZd := false
+    else if hmS.s2.rbK == hmS.s1.calK and hmS.s1.mod >= RB_A and hmS.s1.mod < 1020
+        hmS.s2.rbH := math.max(hmS.s2.rbH, high)
+        hmS.s2.rbL := math.min(hmS.s2.rbL, low)
+    if hmS.s2.rbK == hmS.s1.calK and hmS.s1.mod >= RB_W0 and hmS.s1.mod < RB_W1
+        hmS.s2.rbWH := na(hmS.s2.rbWH) ? high : math.max(hmS.s2.rbWH, high)
+        hmS.s2.rbWL := na(hmS.s2.rbWL) ? low : math.min(hmS.s2.rbWL, low)
+    if hmS.s2.rbK == hmS.s1.calK and not hmS.s2.rbZd and hmS.s1.mod >= RB_A and hmS.s1.mod + hmS.s1.tfM >= RB_A + 5
+        hmS.s2.rbZd := true
+        float z_ = hmS.s2.rbZ0 > 0 and hmF.znL > 0 ? math.abs(math.log(hmF.znL / hmS.s2.rbZ0)) * 1e4 / 31.04 : na
+        hmS.s2.rbSx := na(z_) ? 1.0 : math.exp(0.101 * (z_ - 0.71))
+    if barstate.isfirst
+        hmS.s2.RBL := array.new<line>()
+    if barstate.isfirst
+        hmS.s2.RBT := array.new<label>()
+    if (barstate.islast and hmC.on)
+        _islast_1(hmS, hmC)
+    hmS
+// @function Step 6: Drawings right of price (rebuilt on the last bar)
+export step6(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s2.clkTF := timeframe.isintraday and timeframe.in_seconds() <= 3600
     hmS.s2.clkGo := hmS.s1.clkOn and hmS.s2.clkTF
     hmS.s2.clkR := hmC.clkMet == "Range"
@@ -1472,7 +1603,7 @@ export step5(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s2.eEnd := math.min(1380.0, hmS.s2.elM + hmS.s1.tfM)
     hmS.s2.jB := math.min(45, math.max(0, int(math.ceil(hmS.s2.eEnd / 30.0)) - 1))
     hmS.s2.fB := math.max(0.0, math.min(1.0, (hmS.s2.eEnd - 30.0 * hmS.s2.jB) / 30.0))
-    hmS.s2.scP := hmS.s1.tdO * hmF.ADRtd
+    hmS.s2.scP := rbSc(hmS, hmC, hmF, hmS.s2.ckI)
     hmS.s2.vPts := hmS.s2.clkR ? hmS.s1.tdH - hmS.s1.tdL : close - hmS.s1.tdO
     hmS.s2.vAdr := hmS.s2.scP > 0 ? hmS.s2.vPts / hmS.s2.scP : na
     hmS.s2.q25B := ckAt(hmS, hmS.s2.ckI, hmS.s2.mSel, 1, hmS.s2.jB, hmS.s2.fB)
@@ -1485,7 +1616,7 @@ export step5(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s3.p2 := hmS.s2.clkGo and hmC.kPast and not hmS.s2.isTd and not hmS.s1.tdSt ? hmS.s2.vPts : na
     hmS.s3.pc2 := color.new(hmS.s1.cSub, 75)
     hmS.s2.ckTop := (hmC.showCk and hmC.ckOn == "Indicator pane" and str.startswith(hmC.ckPos, "Top")) or (hmS.s1.showHy and str.startswith(hmC.hyPos, "Top"))
-    hmS.s2.hdrm := hmS.s2.clkGo and hmS.s2.scP > 0 ? math.max(ck(hmS, hmS.s2.ckI, hmS.s2.mSel, 4, 45), ck(hmS, NCK - 1, hmS.s2.mSel, 4, 45)) * hmS.s2.scP * (hmS.s2.ckTop ? 1.75 : 1.1) : na
+    hmS.s2.hdrm := hmS.s2.clkGo and hmS.s2.scP > 0 ? math.max(ck(hmS, hmS.s2.ckI, hmS.s2.mSel, 4, 45) * hmS.s2.scP, ck(hmS, NCK - 1, hmS.s2.mSel, 4, 45) * rbSc(hmS, hmC, hmF, NCK - 1)) * (hmS.s2.ckTop ? 1.75 : 1.1) : na
     hmS.s3.p3 := hmS.s2.hdrm
     if barstate.isfirst
         hmS.s2.KP := array.new<polyline>()
@@ -1493,16 +1624,16 @@ export step5(State hmS, Cfg hmC, Feed hmF) =>
         hmS.s2.KL := array.new<line>()
     if barstate.isfirst
         hmS.s2.KT := array.new<label>()
-    drawCore1(hmS, hmC)
-    hmS
-// @function Step 6: Cards
-export step6(State hmS, Cfg hmC) =>
+    drawCore1(hmS, hmC, hmF)
     if barstate.isfirst
         hmS.s2.RB := array.new<box>()
     if barstate.isfirst
         hmS.s2.RL := array.new<line>()
     if barstate.isfirst
         hmS.s2.RT := array.new<label>()
+    hmS
+// @function Step 7: Cards
+export step7(State hmS, Cfg hmC) =>
     hmS.s2.cBody := hmS.s1.dark ? #161a23 : #f4f6f9
     hmS.s2.cBody2 := hmS.s1.dark ? #1c2130 : #e9edf3
     hmS.s2.cNeu := hmS.s1.dark ? #3a3f4b : #d1d4dc
@@ -1534,63 +1665,54 @@ export step6(State hmS, Cfg hmC) =>
     if barstate.isfirst
         hmS.s2.CQ := array.new<CRow>()
     if barstate.isfirst
-        hmS.s2.TEd := array.new<int>()
+        hmS.s3.TEd := array.new<int>()
     if barstate.isfirst
-        hmS.s2.TEt := array.new<int>()
+        hmS.s3.TEt := array.new<int>()
     if barstate.isfirst
-        hmS.s2.TEr := array.new<int>()
+        hmS.s3.TEr := array.new<int>()
     if barstate.isfirst
-        hmS.s2.TEg := array.new<float>()
+        hmS.s3.TEg := array.new<float>()
     if barstate.isfirst
-        hmS.s2.TEp := array.new<float>()
+        hmS.s3.TEp := array.new<float>()
     if barstate.isfirst
-        string src = hmS.s1.isES ? TAL_ES : hmS.s1.isRTY ? TAL_RTY : hmS.s1.isNQ ? TAL_NQ : ""
-        if src != ""
-            for rec in str.split(src, ";")
-                array<string> f = str.split(rec, ",")
-                if f.size() >= 3
-                    hmS.s2.TEd.push(int(str.tonumber(f.get(0))))
-                    hmS.s2.TEt.push(int(str.tonumber(f.get(1))))
-                    hmS.s2.TEr.push(int(str.tonumber(f.get(2))))
-                    hmS.s2.TEg.push(f.size() > 3 ? str.tonumber(f.get(3)) : na)
-                    hmS.s2.TEp.push(f.size() > 4 ? str.tonumber(f.get(4)) : na)
+        _isfirst_2(hmS)
     hmS
-// @function Step 7: Write the queued card cells, in the order they were queued
-export step7(State hmS, Cfg hmC, Feed hmF) =>
+// @function Step 8: Write the queued card cells, in the order they were queued
+export step8(State hmS, Cfg hmC, Feed hmF) =>
     drawCore2(hmS, hmC, hmF)
     drawCore2B(hmS, hmC, hmF)
     drawLast1(hmS, hmC, hmF)
     [t_lp_, t_lm_, t_ld_, t_ls_, t_la_, t_lw_] = ctxOf(hmS, hmF, close, hmS.s1.tdH, hmS.s1.tdL)
-    hmS.s2.lp_ := t_lp_
-    hmS.s2.lm_ := t_lm_
-    hmS.s2.ld_ := t_ld_
-    hmS.s2.ls_ := t_ls_
-    hmS.s2.la_ := t_la_
-    hmS.s2.lw_ := t_lw_
-    hmS.s2.fzS := not na(hmS.s2.k59) and hmS.s2.k59 == hmS.s1.calK
-    hmS.s2.uP := hmS.s2.fzS ? hmS.s2.cxP : hmS.s2.lp_
-    hmS.s2.uM := hmS.s2.fzS ? hmS.s2.cxM : hmS.s2.lm_
-    hmS.s2.uD := hmS.s2.fzS ? hmS.s2.cxD : hmS.s2.ld_
-    hmS.s2.uS := hmS.s2.fzS ? hmS.s2.cxS : hmS.s2.ls_
-    hmS.s2.uA := hmS.s2.fzS ? hmS.s2.cxA : hmS.s2.la_
-    hmS.s2.uW := hmS.s2.fzS ? hmS.s2.cxW : hmS.s2.lw_
-    hmS.s2.uV := hmF.vxA > 0 ? hmF.vxC / hmF.vxA - 1 : na
-    hmS.s2.uZ := zIdx(hmS.s2.uP)
-    hmS.s2.uOc := na(hmS.s2.uP) ? na : math.min(8, int(math.floor(hmS.s2.uP * 8)) + 1)
-    hmS.s2.uMo := na(hmS.s2.uM) ? 1 : hmS.s2.uM > 1 ? 0 : hmS.s2.uM < -1 ? 2 : 1                 // over · near · under the month's open
-    hmS.s2.uPg := na(hmS.s2.uD) ? 1 : hmS.s2.uD > 0 ? 0 : hmS.s2.uD < 0 ? 2 : 1                  // above PDH · inside · below PDL
-    hmS.s3.uSg := na(hmS.s2.uS) ? 1 : hmS.s2.uS > 0.4 ? 0 : hmS.s2.uS < -0.4 ? 2 : 1              // strong up · within · strong down
-    hmS.s3.uWg := na(hmS.s2.uW) ? 1 : hmS.s2.uW > 0.5 ? 0 : hmS.s2.uW < -0.5 ? 2 : 1              // week up · flat · down
-    hmS.s3.uVg := na(hmS.s2.uV) ? 1 : hmS.s2.uV > 0.1 ? 0 : hmS.s2.uV < -0.1 ? 2 : 1              // VIX over · near · under its average
+    hmS.s3.lp_ := t_lp_
+    hmS.s3.lm_ := t_lm_
+    hmS.s3.ld_ := t_ld_
+    hmS.s3.ls_ := t_ls_
+    hmS.s3.la_ := t_la_
+    hmS.s3.lw_ := t_lw_
+    hmS.s3.fzS := not na(hmS.s2.k59) and hmS.s2.k59 == hmS.s1.calK
+    hmS.s3.uP := hmS.s3.fzS ? hmS.s2.cxP : hmS.s3.lp_
+    hmS.s3.uM := hmS.s3.fzS ? hmS.s2.cxM : hmS.s3.lm_
+    hmS.s3.uD := hmS.s3.fzS ? hmS.s2.cxD : hmS.s3.ld_
+    hmS.s3.uS := hmS.s3.fzS ? hmS.s2.cxS : hmS.s3.ls_
+    hmS.s3.uA := hmS.s3.fzS ? hmS.s2.cxA : hmS.s3.la_
+    hmS.s3.uW := hmS.s3.fzS ? hmS.s2.cxW : hmS.s3.lw_
+    hmS.s3.uV := hmF.vxA > 0 ? hmF.vxC / hmF.vxA - 1 : na
+    hmS.s3.uZ := zIdx(hmS.s3.uP)
+    hmS.s3.uOc := na(hmS.s3.uP) ? na : math.min(8, int(math.floor(hmS.s3.uP * 8)) + 1)
+    hmS.s3.uMo := na(hmS.s3.uM) ? 1 : hmS.s3.uM > 1 ? 0 : hmS.s3.uM < -1 ? 2 : 1                 // over · near · under the month's open
+    hmS.s3.uPg := na(hmS.s3.uD) ? 1 : hmS.s3.uD > 0 ? 0 : hmS.s3.uD < 0 ? 2 : 1                  // above PDH · inside · below PDL
+    hmS.s3.uSg := na(hmS.s3.uS) ? 1 : hmS.s3.uS > 0.4 ? 0 : hmS.s3.uS < -0.4 ? 2 : 1              // strong up · within · strong down
+    hmS.s3.uWg := na(hmS.s3.uW) ? 1 : hmS.s3.uW > 0.5 ? 0 : hmS.s3.uW < -0.5 ? 2 : 1              // week up · flat · down
+    hmS.s3.uVg := na(hmS.s3.uV) ? 1 : hmS.s3.uV > 0.1 ? 0 : hmS.s3.uV < -0.1 ? 2 : 1              // VIX over · near · under its average
     hmS.s3.uDd := na(nextOf(hmS.s1.NP, hmS.s1.calK)) ? na : inDays(nextOf(hmS.s1.NP, hmS.s1.calK), hmS.s1.calK)
     hmS.s3.stS := hmS.s1.vzK == hmS.s1.calK
     hmS.s3.sv1 := hmS.s3.stS and not na(hmS.s1.s1O) ? (na(hmS.s1.s1C) ? close : hmS.s1.s1C) - hmS.s1.s1O : na
     hmS.s3.sv2 := hmS.s3.stS and not na(hmS.s1.s2O) ? (na(hmS.s1.s2C) ? close : hmS.s1.s2C) - hmS.s1.s2O : na
     hmS.s3.dv1 := hmS.s3.stS and not na(hmS.s1.x1O) and hmF.dxA > 0 ? ((na(hmS.s1.x1C) ? hmF.dxL : hmS.s1.x1C) - hmS.s1.x1O) / hmF.dxA : na
     hmS.s3.dv2 := hmS.s3.stS and not na(hmS.s1.x2O) and hmF.dxA > 0 ? ((na(hmS.s1.x2C) ? hmF.dxL : hmS.s1.x2C) - hmS.s1.x2O) / hmF.dxA : na
-    hmS.s3.uAdd := hmS.s3.stS and not na(hmS.s1.r830) and hmS.s2.uA > 0 ? ((na(hmS.s1.r09) ? hmS.s1.tdH - hmS.s1.tdL : hmS.s1.r09) - hmS.s1.r830) / hmS.s2.uA : na
-    hmS.s3.zBg := hmS.s2.uZ == 2 ? hmS.s2.cPrem : hmS.s2.uZ == 0 ? hmS.s2.cDisc : hmS.s2.cNeu
-    hmS.s3.zFg := hmS.s2.uZ == 1 ? hmS.s1.cTx : #ffffff
+    hmS.s3.uAdd := hmS.s3.stS and not na(hmS.s1.r830) and hmS.s3.uA > 0 ? ((na(hmS.s1.r09) ? hmS.s1.tdH - hmS.s1.tdL : hmS.s1.r09) - hmS.s1.r830) / hmS.s3.uA : na
+    hmS.s3.zBg := hmS.s3.uZ == 2 ? hmS.s2.cPrem : hmS.s3.uZ == 0 ? hmS.s2.cDisc : hmS.s2.cNeu
+    hmS.s3.zFg := hmS.s3.uZ == 1 ? hmS.s1.cTx : #ffffff
     drawSg(hmS, hmC, hmF)
     drawHy(hmS, hmC, hmF)
     cardFlush(hmS)

@@ -42,6 +42,7 @@ October to November 2026, for example:
   - Clock measure, Theme (Auto follows the chart), Layout (Desktop or Mobile) and Card text.
 - **Modules:** on or off. An off module draws nothing and stops running.
 - **Event day, Cards, Event clock and Data** are shared by every module: the tally, stages card, clock card and findings table positions; the DXY, VIX, 10-year and fed funds symbols.
+- **Rikugan blend** (Dec 2026), shared by every module: the event clocks (and Gran Rey Cero's model candle) sized by Rikugan's R × the day's multiplier, release-window and post-release completion bands, the release tag and the optional ZN rescale. VIX9D and ZN are requested once for all four; ZN only with the rescale on. Numbers in each module's README; study in [hueco-mundo-research](https://github.com/unclehk2000/hueco-mundo-research).
 - **One section per module** follows, holding its model-structure, PO3, Fed and findings settings, as in its own indicator.
 
 Two defaults differ from the single indicators, so nothing is drawn twice:
@@ -71,9 +72,10 @@ Hueco Mundo imports four libraries, kept in `libraries/`. They must exist on Tra
 1. Publish the four libraries from their `.pine` files: `HM_Desgarron`, `HM_GranRey`, `HM_Vizard`, `HM_Hollow` (Pine Editor → open the file → *Publish script* → *Library*).
    - A **public** script can only import **public** libraries. Publish them public if Hueco Mundo will be public.
 2. Publish `Hueco_Mundo.pine`.
-   - Its imports expect version 1 of each library (`Unclehk2000/HM_Hollow/1`).
+   - Its imports expect version 2 of each library (`Unclehk2000/HM_Hollow/2`), the Rikugan-blend rebuild of 4 Dec 2026. If TradingView numbers a republished library differently, change the four import lines to match.
    - After you update a library, raise its number in the four import lines at the top.
-3. Changes to a module go into its own indicator (Desgarrón, Gran Rey Cero, Vizard, Hollow). The library is regenerated from it and republished as the next version.
+3. `libraries/HM_Calendar.pine` (optional): one shared copy of the release dates, multipliers, bands and odds. Publish it, then `calendar_switch.py` in [hueco-mundo-research](https://github.com/unclehk2000/hueco-mundo-research) points the single indicators at it.
+4. Changes to a module go into its own indicator (Desgarrón, Gran Rey Cero, Vizard, Hollow). The library is regenerated from it and republished as the next version.
 
 ## Add it to TradingView
 
