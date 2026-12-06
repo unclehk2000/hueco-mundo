@@ -73,7 +73,7 @@ Hueco Mundo imports four libraries, kept in `libraries/`. They must exist on Tra
    Then publish the four module libraries from their `.pine` files: `HM_Desgarron`, `HM_GranRey`, `HM_Vizard`, `HM_Hollow` (Pine Editor → open the file → *Publish script* → *Library*).
    - A **public** script can only import **public** libraries. Publish them public if Hueco Mundo will be public.
 2. Publish `Hueco_Mundo.pine`.
-   - Its imports expect version 2 of each library (`Unclehk2000/HM_Hollow/2`), the Rikugan-blend rebuild of 4 Dec 2026. If TradingView numbers a republished library differently, change the four import lines to match.
+   - Its imports expect version 1 of each library (`Unclehk2000/HM_Hollow/1`), the first published versions (6 Dec 2026). If TradingView numbers a library differently, change the four import lines to match.
    - After you update a library, raise its number in the four import lines at the top.
 3. `libraries/HM_Calendar.pine` (optional): one shared copy of the release dates, multipliers, bands and odds. Publish it, then `calendar_switch.py` in [hueco-mundo-research](https://github.com/unclehk2000/hueco-mundo-research) points the single indicators at it.
 4. Changes to a module go into its own indicator (Desgarrón, Gran Rey Cero, Vizard, Hollow). The library is regenerated from it and republished as the next version.

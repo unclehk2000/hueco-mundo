@@ -14,10 +14,10 @@
 
 indicator("Hueco Mundo", "Hueco Mundo", overlay = false, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_polylines_count = 100)
 
-import Unclehk2000/HM_Desgarron/2 as des
-import Unclehk2000/HM_GranRey/2 as grc
-import Unclehk2000/HM_Vizard/2 as viz
-import Unclehk2000/HM_Hollow/2 as hol
+import Unclehk2000/HM_Desgarron/1 as des
+import Unclehk2000/HM_GranRey/1 as grc
+import Unclehk2000/HM_Vizard/1 as viz
+import Unclehk2000/HM_Hollow/1 as hol
 
 TZ = "America/New_York"
 
