@@ -4,6 +4,7 @@
 // Vizard as a library for Hueco Mundo: Models 9 (FOMC day) and 10 (Pesquisa, FOMC day 1), with the Fed card and map.
 // Generated from Vizard.pine by pine2lib.py; edit Vizard.pine and regenerate.
 library("HM_Vizard", overlay = false)
+import Unclehk2000/HM_DataB/1 as HMD
 
 // ═══════════════════════════════════════════════════════════════ Constants
 const string TZ = "America/New_York"
@@ -18,75 +19,13 @@ const string grpM = "DXY"
 const string grpF = "Fed odds · 30-day fed funds futures"
 const string grpV = "FOMC stages card"
 const string grpB = "Rikugan blend"
-const string S_FOMC = "0U,1F,1v,2Z,3K,4C,4t,5W,6A,6x,7b,8M,90,9n,AR,B5,Bs,DH,Dx,Ei,FT,GF,Gu,HY,IJ,Iz,Jk,KO,LG,Lw,Ma,NE,N_,Om,PQ,Q4,Qy,Rc,SG,T1,To,US,V6,Vm,We,XI,Xy,Yj,ZU,a8,ao,bZ,cK,d6,dl,eP,fA,fx,gb,hF,i0,ig,jK,k5,ks,lW,mH"
-                     + ",mx,ni,oM,p0,pn,qY,rC,rs,sd,tO,u2,ui"
-const string S_CPI = "0B,0i,17,1a,21,2Y,30,3T,3_,4R,4z,5P,5t,6O,6p,7G,7k,8F,8i,9D,9h,A7,Af,B5,Bd,C5,CW,C-,DU,Dx,ET,Ew,FO,Fu,GM,Go,HK,Hm,IC,Ik,JB,Je,K9,Kc,L8,Lb,M1,MV,N0,NT,Nv,OQ,Ot,PL,Ps,QI,Qq,RI,Rk,SF,Sj,TE,Tg,U7,UZ,V5,VY"
-                   + ",V_,WX,W-,XV,Xx,YP,Yw,ZM,Zp,aM,ao,bF,bn,cD,cg,dC,de,eB,ed,f3,fW,g1,gU,h0,hS,hw,ib,jS,js,kL,kl,lD,lj,mA,mi,n9,nd,o8,oZ,p1,pZ,q0,qR,qz,rQ,rt,sP,sr,tN,tr,uG,uk"
-const string S_NFP = "04,0W,13,1V,1x,2N,2w,3M,3v,4L,4n,5K,5m,6C,6l,7B,7d,8A,8c,92,9b,A1,AT,B0,BZ,B_,CR,Ct,DQ,Ds,EH,Er,FH,Fj,GG,Gi,HF,Hh,I7,IZ,J6,JY,J-,KX,Kz,LW,Ly,MO,Mx,NN,Np,OF,Oo,PE,Pn,QD,Qf,RC,Re,S4,Sd,T3,Tc,U2,UU,Uw,VT"
-                   + ",Vv,WL,Wu,XK,Xt,YJ,Yl,ZI,Zk,aA,aj,b9,bb,c8,ca,d0,dZ,e6,eY,e-,fQ,fs,gP,gq,hH,hq,j0,jQ,jo,kJ,kg,l6,lf,m5,mW,n4,nW,ny,oV,ox,pU,pw,qM,qo,rL,rn,sD,sm,tC,tl,uB,ud"
 const int LAST_DATE = 20271210
-const string CK_NQ = "868:8E8S8[8b8o8}8}8}8}9,9.91949;9>9>9Q9U9^9f9h9h9h9h9n:*:::>:>;-;O;[;];c;l;l;q;|=(>=>e>e>v?<8C8N8U8b8}9'94969>9>9A9C9C9O9^9_9a9f9u9x:.:<:N:[:_:_:l:w;%;';';`;x<1<E<I<Q<S<S<Y>6?S@.@M"
-     + "@uA/8Z8q8~9-9I9]9d9s9z:#:2:2:3:5:9:B:J:J:h:p;.;1;8;:;I;I;J;V;X;j<!<O<z=3=?=X=c=m=t>)?d@rB5BkC@Cq8z9J9V9u:@:O:z:z;2;2;F;F;F;F;N;W;d;d<G<G<R<W<]<]<]<h<u=-=L=W=Z>`?!?K?U?U?U?e?e?iAjD["
-     + "E9F]GEGE:C;_;_;_<?<N<`<`<j=+=+=+=+=+=1=1=1=1=P=P=g=g=~>/>K>K>t>v?)@k@k@vC&CWCWCzD-D-D-D-DyFkHfJ)J+J=7-6S6e6a6d6l6]6Q6l6z6l6Y6d6Q6X6k6e6f6v6q6U6T6E6D6@6Y6U65666F6H5Z4W4N493p4C4=3[4n"
-     + "4.3#1W.q-I-f7L7@717;7:7?797;7J7R7T7T7G7M7V7U7]7d7c7a7E7F7G7L777O7T7M7n7>7.6b6D6@6Z5t6$5|6)6=5m5U4_4+4~4L7p7l7d7w8#7p8*8/8+878K8W8H8P8U8Q8L8G8U8R8G8E8]8Z8M8]8Y8e8Q8q8d8O968b8F8V8C8a"
-     + "8p8e9C9b988x9$8I898<8K8K8t9)92939J9Y9[9U9M9A9K9o9g9x9y:):':%9}9z:!9|:=:.9t9}:8;:;2;!;_<.<-;[;{;w<f>6?y>x>q?G9-8z9$9g9_9_:):@:;:O:c:R:D:]:n:|;#;6;F;@;S;m;t;^;c;l;v<K<J<K;b=r?-@/?p?Z"
-     + "?e>|>m@#@U@lA`BfC1Ch8W8c8v8}9?9M9T9i9w9w:-:4:4:::::?:?:I:U:]:m:{;2;2;2;2;@;G;P;k;y<f=9=^>+>6>6>:>:>;?UA2A{BZBZBZ80898D8P8^8a8n8z8}8}9!9!9)9)919>9M9N9V9V9c9u9u:*:+:G:J:Q:Q:W:w;O;v;{"
-     + "<1<j=!=&=&=;=B=U=U=U=U=U8>8I8T8]8x9$939>9@9O9O9O9O9S9X9i9l9p:(:<:?:K:_:c:c:g;(;/;=;G;U<T<s=H=R=w>$>M>S>U>f>k?8?F?M?M8P8g8p8y9@9O9W9o9q9{9|:%:,:,:.:?:?:T:s;,;@;S;Y;m<!<*<><B<F<L<f=E"
-     + ">T?+?>?I?U?y@&@4@8@I@L@_@wA/8{9*979G9p:6:@:H:[:a:t:~;2;B;O;O;U;U;w<8<A<j<r=2=A=A=X=l>6>F>K@-@;A8AWB-B-B-B1B1B1BSB_C:CCCo9J9V:):h;P;W<7<C<C<u<|=%=%=%=-=^>%>%>*>l?#?+?+?+?o@;@;@sA+AQ"
-     + "AQB]BqD!DQDbE+EnEnEnEnEnEnEnF8Gq6z7*6Z6]655p5q5h5c5r5m585P5&5!5&5M5/5K4~4Q4I4U494$4>4B4%4N4+3a2b210g0j0V1/160g1N1!1@1(0s0e0R7J7B7D7/6x7$6j6X6T6L6=6@6F6V6M6U6H6P6N6>6?6+5p5x676H5l5i"
-     + "5|5[5U4p4:3e3Y3k3|3j3:3]2{3>3/2p3I3Y7a7d7l7e7U7Z7V7T7L7M7K7Q7O7S7W7e7c7b7a7f757`7I7G7;7k7z7g8*7x7P7L6y7*6k7!7.757Z7Y7Q737H7V7Y7m8.88818;8M8K8K8_8I8W8[8H8N8Z8i8V8d8g8j8t8x9:9N9-9:9E"
-     + "9z:%9l9i:(:::T:I:j:d:v;V;@;);c<D;N;G<2<E8b8g8K8n9)9E9Z9H9M9f9I9[9f9V9n9i9n9n:F:u:r;9;2;];Q;t<%<(<:<H<t<R<t=&=i=j>^=t=j=X=W>P>p?B?S@38d8q8}979]9k:,:<:E:L:b:h:l:n:n;*;*;6;@;a<%<=<H<P"
-     + "<U<x=4===b=l=y?I?k@Y@jA2ADAdAmAxB1BOBZBZBZBZ8<8E8N8Z8l8v9$9,9295989:9?9@9B9J9R9Y9l9s9~:*:4:9:=:B:I:T:b:l:q;V;w<0<A<L<Y<b<k<v=$=(=+=7=F=H8K8W8f8v9/9>9H9S9^9c9g9j9l9o9u9~:-:5:I:U:f:n"
-     + ":t:|;&;.;6;>;F;U;`<Q<~=<=T=h=z=~>3>;>I>S>Y>j>q>s8k8~949D9d9t:&:5:C:K:S:W:_:b:h:q:~;0;H;V;f;u;|<'<.<<<G<N<[<r=#>'>Y?)?E?[?s@+@4@E@O@a@sA*A9A=9C9[9{:1:[:{;2;E;O;Y;e;k;s;v;~<,<@<R<n<}"
-     + "=9=G=Z=c=r>!>,>>>Q>q?#@0A&APAzB6BPBgBxC,CBCXCuDADLDV:K:u;1;V;x<@<R<n=3===@=T=]=d=n=x>;>K>g?(?I?R?v@.@8@G@U@g@uA9AHBoCaDGE(ENEjF.FEFoG-GIGiH-HCHR6u6c6Q6C615p5X5V5K5D5A5>53545)5)5&4m"
-     + "4`4V4G4G4:4-4+444,3c3`3P3Q2Q1W1C1!0~0r0U0E0F/z/v/K/E/2/#7C7>777.6}6|6w6r6m6i6l6j6m6g6c6a6X6]6N6F6@6@686464616?606/6&5{5N555+5/4{4g4n4h4m4U4C4B4G4A4@7k7m7r7s7w7u7w7u7w7v7u7u7u7w7x7{"
-     + "8%8#8%8&81828,868/878;8@8484808*8*8:858=8C8>85858E8D8H8E8L8N888?8L8R8c8l8w8|9!9&9'9+9*91939?9H9M9V9`9e9o9s9x9r9}9x9x:$:6:3:m;,;%;A;_;];k;l<&<0<9<;<O<Q<b8k8x909<9X9g9v:0:0:6:>:G:M:I"
-     + ":O:]:g:s:|;4;K;L;T;V;c;[;^;h<)<?<C=K=a>/>F>t?%???R?Z?T?f@;@5@4@B8|949K9c:(:::O:_:n:u;#;(;,;3;=;E;U;g<%<8<K<W<e<r<~=+=7=L=]=~>.?H@)@^A*AKAcAuB,BDBZBZBZBZBZBZ"
-const string CK_ES = "8=8?8G8U8d8k8r9#9)9)9096969;9;9@9@9@9I9Q9Z9e9l9t9t9t:*:-:/:>:B:W:j:o:o:v;);.;B;B<p=_>&>p>q>q8C8U8g8k8}9*919@9J9J9J9L9L9O9U9[9]9f9t9|:2:<:F:O:O:O:R:U:a:c:c;+;_;q;t<-<=<C<S<S>(?8?p@!"
-     + "@/@q8f8x9$9=9Q9f9u9|:*:.:/:::<:@:X:_:h:i:t:x;-;9;H;L;P;P;_;f;l;u;u<]=!=.=I=X=X=X=d=y?KA0BoDBDCDU949?9b:*:T:q;9;9;^;_;_;_;_;c;n;n<(<(<I<I<[<[<]<e=7=>=>=>=@=c=d=|>a?#?#?<?V?^?a?aAjDN"
-     + "E`F|GDGT:/:n:{;-<&<=<g<g<m=Q=Q=Q=Q=Q=Q=Q=Q=Q=e={={={>2>2>Z>g>l?'?'?s?y@XBHC%C%C>CHCHCHDcFEHDJcLFMCMG6w6T6U6C6D6.6F6:6l6g6[6P6K6;6C6j6|6v6j6l6^6N6C6I6E6M6M6@6h6/695&4d4d4|4(4,3g3b3r"
-     + "2?24/f-X,>,q7B777=7=74717*6z7K7=797*7'7372707E7D7r7G76757=7F767U7a7G797B7:6n6D6<6=6(6#5l5k6L5.5M3N2c212*7t7k7f7n7~7x7{818?8C8J8O8F8J8Z8N8F8U8T8S8Y8I8P8Y8[8J8a8j8R8[878(8Y8.8K8N898Q"
-     + "7q8/8S918%7A7o8?8-8-8I8P8y9*9<9:9P9a9]9v9h9o9T9v9l9k:-:+:3:!:(:09}:#:%9o9w9d9c:a;):Z;';3:o:f:l:t;V=,>c=t>-=|8r8c929p9|:.:J:N:Y:c:Z:O:J:w:Z:n;E;D;7;2;~<,;p;{;f;n<3<H<D<B<;='>B>M=r>!"
-     + ">Q>:=]=S>aAfA%A,B7Bh8[8g8o8~9B9I9I9X9a9n9q:':':-:8:@:H:M:M:W:q:r:y:|:|;-;1;A;A;Z;e<I<|=#=%=@=i=i=j=}?aA@B6BZBZBZ878>8O8X8i8t9'9*9+98989;9;9?9G9I9Q9T9d9d9o9w9w:8:=:=:E:Q:h:o:~;0;9;>"
-     + ";>;_;_;_;_;i<(<(<U<U<U='8E8Q8]8e9&9)979I9K9L9Q9Q9R9R9^9h9{:#:3:K:g:q:{;-;0;:;:;F;P;q;w<s=9=A=d=}>&>&>&>3>U>y>y?'?'?'8V8k8s9%9B9U9_9o9x:!:.:1:5:A:F:U:[:m:u;1;G;S;i<(<8<M<x<x=4=I=Q={"
-     + ">>>k?F?_?c?w?w@2@2@:@F@T@T@h8~9<9L9Q9w:4:b:g:t:t:w;!;3;4;4;B;`;n<8<@='=S=V=V=V=l=l=s>!>M>{?U?x@@A,AVAyB*BDBcBiC(CBD.D2D29M9_:B;9<+<+<]<o<}=&=/=4=4=4=I=I=`=`=|>r?3?H?K?K@0@1@7@g@gAa"
-     + "AaC?DsF>FKFZFqFqFxFxF~G%G%G%GxH>6~6t6[6_605p5W5Q5V5f5M5e5g5Y5?5<5A4i5P4u474>4=4<4=4P3|3X3=3R3p2r2F1]0r080n/z/{1F0m1+1P1y1;1'7E7?7>7(6y6w6j6d6R6[6S6A6S6k6N6V6H6X6_6J6X6<6O5{6.6<5t6-"
-     + "645q5h4m5!573z4+4S4M4P4b5,4:434F4&4>7g7e7l7k7T7`7b7e7T7b7U7X7M7Q7I7g7V7Z7p7j7o7g7a7T7O7x8)7k8;858)7I7^6m7Y767Z7$7Y7S7W7N7G727]7=8'8881858C8A8N8T8b8p8Y8V8g8c8t9&8v8r928}979F9@9F9W:i"
-     + ":M:m:G9u:S:':2:K:d:`;(;T:};F:[;_;D:|;=;C8^8r8a8j8{9A9V9V9l9R9Z9r:$:#:B:4:M:0:H:{;2:o;.;4;<<'<;<8<-<D<c=P<P===Q=u=~>q>O>c>F>Y?6?|@)@G8m8s9.9K9q:*:?:N:V:_:k:v:y:};,;P;[;d;{<J<^<k<q=1"
-     + "=A=Q=W=b>,>N>_?<?v@cA9AKAfAlB!B4BFBZBZBZBZBZ8>8G8S8`8q8}9(9196989<9>9B9D9H9L9T9[9j9v:#:):/:5:<:C:J:O:Z:i:m;7;T;m;y<(<-<4<<<J<X<h<p=&=-=38P8^8n8|959C9M9X9_9e9i9m9o9s9y:%:/:7:K:Z:f:p"
-     + ":y:~;(;.;5;=;G;];h<2<S<q=/=?=Q=]=g=o=x>(>3>U>^>`8p9&999K9l9}:/:?:I:Q:X:Z:a:g:m:w;);1;K;_;n;v<#<,<6<?<K<U<b<}=1=p>B>e?#?/?I?_?n?y@.@>@V@p@~A&9H9d:':>:_:};6;P;^;l;q;x;}<*</<;<K<]<~=7"
-     + "=P=m=}>/>:>F>M>b>p?$?2@(@oA?AgA~B:BWBvC@COCcC|DDDODT:P;#;<;a</<B<a=3=E=[=a=i=x=}>0>=>Y>k?5?P?a?n@%@2@M@_@vA>AKAhB)C.CyDZE#EUEsF4FeG,GdGrHII3I;IM6o6^6K6@6)5s5[5O5G5C575:5%5.4v4w5)4o"
-     + "4Q4K464+4(4'3r3w3}3^3Q373>2Z271|1R1C0{0S0N0=0@/{/f/A/M/=7B7<757(6{6v6n6m6b6`6h6b6_6]6Y6Z6P6N6@656<6764626+616.6/6,6#5|5p5W5O5O575,5.5&4|4r4q4s4M4E4?7m7p7q7r7q7q7s7w7w7s7x7v7x7y7s7w"
-     + "7{8!8$8*8+8+8*8.80878/818/828488818<888=84838=8C8F8U8N8F8N8H8:8B8L8Q8c8n8t8t8}9$9(9)9.9/929<9H9J9P9]9l9n9w9x9z9{:*:0:.:<:8:W:p:y;%;);G;J;R;m;z<&<3<D<N<Q8m8x909@9]9g9s:%:-:3:<:A:J:Q"
-     + ":N:[:j:d:};4;I;V;V;_;b;p;n;l<!<7<>='=P=h>9>H>a?*?5?Y?a?s@#@D@E@J9%9=9V9o:4:H:Z:j:{;(;0;5;=;A;K;R;f;s<2<H<a<p<~=,===E=T=d=w>6>F?6?z@@@fA.AHAZAxB5BMBZBZBZBZBZ"
 const int CKB = 506
 const string P92 = "!#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~"
-const string TAL_NQ = "20180131,-1,-1,36.75,0.529;20180321,-1,-1,-30.5,-0.441;20180502,-1,-1,8.75,0.131;20180613,-1,-1,20.0,0.278;20180801,-1,1,8.75,0.12;20180926,-1,-1,1.0,0.013;20181108,-1,-1,-39.0,-0.54;20181219,-1,-1,27.0,0.418;"
-     + "20190130,1,1,73.5,1.107;20190320,1,1,7.75,0.105;20190501,-1,-1,35.5,0.455;20190619,1,1,4.25,0.056;20190731,-1,-1,26.0,0.327;20190918,1,1,-14.25,-0.181;20191030,1,1,12.5,0.155;20191211,1,1,12.5,0.149;"
-     + "20200129,-1,-1,45.25,0.497;20200429,1,1,139.75,1.603;20200610,1,1,87.0,0.874;20200729,1,1,49.0,0.465;20200916,-1,-1,-0.75,-0.007;20201105,1,1,238.75,2.025;20201216,1,1,16.75,0.133;20210127,-1,-1,-179.5,-1.323;"
-     + "20210317,1,1,-148.0,-1.124;20210428,1,-1,-6.5,-0.047;20210616,-1,-1,15.25,0.109;20210728,1,-1,89.25,0.599;20210922,1,1,79.5,0.531;20211103,1,1,22.75,0.143;20211215,1,1,-12.75,-0.08;20220126,1,-1,406.0,2.886;"
-     + "20220316,1,1,182.75,1.36;20220504,1,1,-11.75,-0.09;20220615,1,1,146.0,1.291;20220727,1,1,148.5,1.222;20220921,-1,-1,14.0,0.117;20221102,-1,-1,29.75,0.263;20221214,-1,-1,-24.25,-0.205;20230201,1,1,32.25,0.266;"
-     + "20230322,-1,-1,0.5,0.004;20230503,-1,-1,19.0,0.144;20230614,1,1,-3.0,-0.02;20230726,-1,1,-96.0,-0.611;20230920,-1,-1,33.5,0.218;20231101,1,1,50.0,0.346;20231213,1,1,14.5,0.089;20240131,-1,-1,-167.0,-0.951;"
-     + "20240320,1,1,43.25,0.237;20240501,1,-1,-59.25,-0.337;20240612,1,1,147.5,0.766;20240731,1,1,576.5,3.067;20240918,-1,-1,41.25,0.212;20241107,1,1,116.0,0.555;20241218,-1,-1,-18.25,-0.083;20250129,1,-1,29.5,0.137;"
-     + "20250319,1,1,67.5,0.346;20250507,1,1,24.0,0.121;20250618,1,-1,41.5,0.191;20250730,1,1,31.0,0.132;20250917,-1,-1,-15.75,-0.065;20251029,1,-1,109.0,0.417;20251210,1,1,-37.25,-0.145;20260128,1,0,,;"
-     + "20260318,-1,-1,-98.75,-0.395;20260429,-1,-1,20.0,0.074;20260617,-1,-1,217.75,0.718;20260729,-1,-1,-4.0,-0.014;20260916,-1,-1,99.25,0.342"
 const int TAL_END_NQ = 20261009
-const string TAL_ES = "20180131,1,-1,9.5,0.336;20180321,-1,-1,-3.75,-0.138;20180502,-1,-1,-2.75,-0.104;20180613,-1,-1,4.75,0.17;20180801,-1,-1,-4.5,-0.159;20180926,-1,-1,1.0,0.034;20181108,-1,1,-12.25,-0.435;20181219,-1,-1,12.5,0.493;"
-     + "20190130,1,1,14.25,0.54;20190320,-1,-1,0.5,0.018;20190501,-1,-1,3.5,0.119;20190619,1,1,-1.25,-0.043;20190731,-1,-1,4.25,0.141;20190918,1,1,-4.75,-0.158;20191030,1,1,2.5,0.082;20191211,1,1,1.5,0.048;"
-     + "20200129,-1,-1,13.0,0.397;20200429,1,1,46.25,1.613;20200610,-1,-1,6.25,0.195;20200729,1,1,8.0,0.249;20200916,-1,-1,9.25,0.272;20201105,1,1,55.75,1.622;20201216,1,1,6.0,0.163;20210127,-1,-1,-45.0,-1.169;"
-     + "20210317,1,1,-20.0,-0.505;20210428,1,-1,3.25,0.078;20210616,-1,-1,2.0,0.047;20210728,1,-1,15.25,0.348;20210922,1,1,32.0,0.738;20211103,1,1,-3.25,-0.07;20211215,1,1,3.75,0.081;20220126,1,-1,78.0,1.799;"
-     + "20220316,1,1,46.5,1.095;20220504,1,1,3.0,0.072;20220615,1,1,41.25,1.104;20220727,1,1,25.5,0.649;20220921,-1,-1,13.5,0.348;20221102,-1,-1,1.0,0.026;20221214,-1,-1,-3.75,-0.092;20230201,1,1,-6.25,-0.153;"
-     + "20230322,-1,-1,-1.5,-0.037;20230503,-1,-1,4.75,0.115;20230614,1,1,3.5,0.08;20230726,-1,1,-16.75,-0.364;20230920,-1,-1,10.75,0.239;20231101,1,1,15.75,0.374;20231213,1,1,0.0,0.0;20240131,-1,-1,-19.0,-0.384;"
-     + "20240320,1,1,0.25,0.005;20240501,1,-1,-6.5,-0.128;20240612,1,-1,44.75,0.831;20240731,1,1,99.25,1.823;20240918,-1,-1,5.25,0.093;20241107,1,1,20.25,0.34;20241218,-1,-1,-1.0,-0.017;20250129,-1,-1,-4.75,-0.078;"
-     + "20250319,1,1,13.75,0.245;20250507,1,1,14.0,0.249;20250618,1,-1,7.75,0.13;20250730,1,1,8.25,0.129;20250917,-1,-1,-2.25,-0.034;20251029,-1,-1,18.0,0.26;20251210,1,1,-3.25,-0.047;20260128,1,-1,16.0,0.228;"
-     + "20260318,-1,-1,-27.5,-0.409;20260429,-1,-1,-10.0,-0.139;20260617,-1,-1,13.0,0.173;20260729,-1,-1,-10.75,-0.144"
 const int TAL_END_ES = 20260828
 const string TAL_NAME = "FOMC"
 const int FDN = 17
-const string CONE_NQ = "909G9M9W9W9W9k:(:?:U:Z:^:o;(;(;(;(;(;,;,;.;4;;;<;O;`;`:T:r:r;m;s;t;t<,<^=<=L=]=i=q=q=q=z=z={={={={={>#>#>G>Z8s8~9+919<9J9W9Z9^9^9|:,:5:6:A:A:A:E:M:[:[:|;0;0;5;X;]:^:v;:;=;F;F<.<|=&"
-     + "=G=[>+>+>+>+>;>;>N?'?B?E?U?q@F@e@n@n"
-const string CONE_ES = "9?9D9F9d9d9k9t:,:c:l;';';,;,;,;,;,;,;1;1;1;1;1;=;=;=;@;!;?;W;d;d;d;n<4<U=B=R=V=r>O>W>c?%?,?1?1?1?1?1?1?1?1?19(949;9F9N9N9V9m:&:):,:/:::;:S:S:j:w;B;R;j;p;p;q<$<$<$:e:v;7;V;];]<.<^=9"
-     + "=g>/>N>_>f>o?3?_?_@&@=@gA8AIAjB7B7B7"
 const int RB_A = 840
 const int RB_W0 = 870
 const int RB_W1 = 900
@@ -444,7 +383,7 @@ unpackMilli(string s) =>
     for i = 0 to int(str.length(s) / 2) - 1
         out.push((str.pos(P92, str.substring(s, 2 * i, 2 * i + 1)) * 92 + str.pos(P92, str.substring(s, 2 * i + 1, 2 * i + 2)) - 2000) / 1000.0)
     out
-_ld_CK(State hmS) => unpackMilli(hmS.s1.isES ? CK_ES : CK_NQ)
+_ld_CK(State hmS) => unpackMilli(hmS.s1.isES ? HMD.get("Vizard.CK_ES") : HMD.get("Vizard.CK_NQ"))
 ck(State hmS, int i, int m, int k, int j) => hmS.s1.CK.get(i * CKB + m * 230 + k * 46 + j)
 ckSh(State hmS, int i, int j) => hmS.s1.CK.get(i * CKB + 460 + j)
 ckAt(State hmS, int i, int m, int k, int j, float f) =>
@@ -902,7 +841,7 @@ talAcc(array<float> acc, int t_, int r_, float g_, float p_) =>
         acc.set(8, acc.get(8) + (na(p_) ? 0.0 : math.abs(p_)))
         acc.set(9, acc.get(9) + (g_ > 0 ? 1 : 0))
 _isfirst_2(State hmS) =>
-    string src = hmS.s1.isES ? TAL_ES : hmS.s1.isNQ ? TAL_NQ : ""
+    string src = hmS.s1.isES ? HMD.get("Vizard.TAL_ES") : hmS.s1.isNQ ? HMD.get("Vizard.TAL_NQ") : ""
     if src != ""
         for rec in str.split(src, ";")
             array<string> f = str.split(rec, ",")
@@ -1377,11 +1316,11 @@ export step1(State hmS, Cfg hmC, Feed hmF) =>
     hmS.s1.symR := hmS.s1.isES ? "ES" : "NQ"                           // whose statistics the cards show
     hmS.s1.symTag := hmS.s1.isNQ or hmS.s1.isES ? syminfo.root : syminfo.root + " (" + hmS.s1.symR + " DATA)"
     if barstate.isfirst
-        hmS.s1.FO := parseDates(S_FOMC)
+        hmS.s1.FO := parseDates(HMD.get("Vizard.S_FOMC"))
     if barstate.isfirst
-        hmS.s1.CP := parseDates(S_CPI)
+        hmS.s1.CP := parseDates(HMD.get("Vizard.S_CPI"))
     if barstate.isfirst
-        hmS.s1.NP := parseDates(S_NFP)
+        hmS.s1.NP := parseDates(HMD.get("Vizard.S_NFP"))
     if barstate.isfirst
         hmS.s1.CK := _ld_CK(hmS)
     hmS.s1.bgLum := 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color)
@@ -1596,7 +1535,7 @@ export step3(State hmS, Cfg hmC, Feed hmF) =>
             hmS.s2.TV.merge_cells(0, 0, 4, 0)
         hmS.s2.TV.merge_cells(1, hmS.s2.tvO, 3, hmS.s2.tvO)
     if barstate.isfirst
-        hmS.s2.CN := unpackMilli(hmS.s1.isES ? CONE_ES : CONE_NQ)
+        hmS.s2.CN := unpackMilli(hmS.s1.isES ? HMD.get("Vizard.CONE_ES") : HMD.get("Vizard.CONE_NQ"))
     if barstate.isfirst
         hmS.s2.VPC := array.new<polyline>()
     if barstate.isfirst

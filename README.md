@@ -69,7 +69,8 @@ ICT concepts (*Michael J. Huddleston*). Event clock after Kyōka Suigetsu. Writt
 
 Hueco Mundo imports four libraries, kept in `libraries/`. They must exist on TradingView before the indicator compiles.
 
-1. Publish the four libraries from their `.pine` files: `HM_Desgarron`, `HM_GranRey`, `HM_Vizard`, `HM_Hollow` (Pine Editor → open the file → *Publish script* → *Library*).
+1. Publish the two data libraries first: `HM_DataA` (data for Gran Rey and Desgarrón) and `HM_DataB` (Hollow and Vizard). They hold the date lists, event-clock and stats tables that pushed the module libraries over TradingView's token limit (HM_GranRey: 112,977 against 100,256); the modules import them as version 1 (`Unclehk2000/HM_DataA/1`).
+   Then publish the four module libraries from their `.pine` files: `HM_Desgarron`, `HM_GranRey`, `HM_Vizard`, `HM_Hollow` (Pine Editor → open the file → *Publish script* → *Library*).
    - A **public** script can only import **public** libraries. Publish them public if Hueco Mundo will be public.
 2. Publish `Hueco_Mundo.pine`.
    - Its imports expect version 2 of each library (`Unclehk2000/HM_Hollow/2`), the Rikugan-blend rebuild of 4 Dec 2026. If TradingView numbers a republished library differently, change the four import lines to match.
@@ -79,7 +80,7 @@ Hueco Mundo imports four libraries, kept in `libraries/`. They must exist on Tra
 
 ## Add it to TradingView
 
-Follow the publishing order above: the four libraries first, then `Hueco_Mundo.pine`.
+Follow the publishing order above: the two data libraries, then the four module libraries, then `Hueco_Mundo.pine`.
 
 ## More screenshots
 
