@@ -1,0 +1,101 @@
+HUECO MUNDO · TRADINGVIEW DESCRIPTION (Dec 2026)
+────────────────────────────────────────────────────────────────────────
+
+TITLE (paste into the Title field)
+Hueco Mundo: Macro Event Terminal for NQ, ES & RTY (NFP, CPI, FOMC)
+
+DESCRIPTION (paste everything below the line into the Description field)
+────────────────────────────────────────────────────────────────────────
+
+[b]Hueco Mundo brings the macro desk of a Bloomberg Terminal to a TradingView chart.[/b]
+
+Before NFP, CPI or FOMC, a terminal user opens a handful of screens: the release calendar, the rate-probability page, the Fed's dot plot, the dollar, volatility and the 10-year. Hueco Mundo rebuilds those screens for index futures and puts them on one chart, beside price. Then it adds what a terminal doesn't show: how NQ, ES and RTY actually traded on every one of those days since 2018.
+
+It is my four economic-calendar indicators in one script, each imported as a library:
+• [b]Desgarrón[/b]: NFP day (Model 6);
+• [b]Gran Rey Cero[/b]: CPI day and the day after (Models 7–8), with the PO3 candles and the VIX / DXY cards;
+• [b]Vizard[/b]: FOMC day and day 1 (Models 9–10), with the Fed card and Fed map;
+• [b]Hollow[/b]: NFP week and the day after FOMC (Models 11–12), with Shirosaki.
+Each module is the same code as its own indicator, so the figures, rows and tooltips match. Each can be switched off.
+
+
+[b]█ THE TERMINAL, ON YOUR CHART[/b]
+
+• [b]Release calendar[/b] (a terminal's ECO screen): every NFP, CPI and FOMC date from the BLS and Federal Reserve schedules, loaded to Dec 2027. An event clock counts down to the next release, and the cards follow whichever event comes next.
+• [b]Rate probabilities[/b] (WIRP): Vizard's Fed card and Fed map read seventeen CBOT 30-day fed funds futures live and chain them the way CME Group's FedWatch Tool does. Checked against CME's page on 12 Oct 2026, every meeting was within 0.06 percentage points.
+• [b]Dot plot[/b] (DOTS): the market's path against the Fed's dot-plot median at each year's last meeting.
+• [b]Cross-asset monitor:[/b] VIX against its 20-day average, a DXY battery and its 4-week change, the US 10-year live, and NQ · ES · RTY each against its own week open.
+• [b]Implied range:[/b] Rikugan's R from the prior VIX9D close, times the event's multiplier (NFP ×1.16, CPI ×1.14, the day after FOMC ×1.29), with release-window and post-release completion bands.
+• [b]Event study:[/b] Grimmjow, Shirosaki and the stages cards. How index futures traded on 99 NFP releases, about 100 CPI days, 67 FOMC decisions and 329 NFP weeks. A row is shown only if it held in 2018–24 and again in 2025–26.
+• [b]On price:[/b] the structure each day trades into. Dealing ranges, release windows, the FOMC high and low, gap octants, the PO3 candles and the release flags.
+
+
+[b]█ HOW IT SHOWS FOUR MODULES[/b]
+
+TradingView allows one table per corner, so the cards can't all show at once.
+• [b]Structure on price[/b]: every module draws its own, on its own days.
+• [b]Cards and indicator pane[/b] (tally, stages card, clock card, event clock and the findings table): these follow one module. By default it is the module whose day is today, or else comes next. On a tie, Desgarrón comes first, then Gran Rey Cero, Vizard and Hollow.
+• [i]Cards follow[/i] in View pins one module instead.
+
+October to November 2026, for example:
+• CPI on 14 Oct: Gran Rey Cero;
+• 15–28 Oct: Vizard, counting down to FOMC day 1 (27 Oct) and the decision (28 Oct);
+• 29 Oct: Hollow, the day after FOMC;
+• 2–5 Nov: Hollow, NFP week;
+• 6 Nov: Desgarrón, NFP;
+• 10 Nov: Gran Rey Cero, CPI.
+
+
+[b]█ SETTINGS[/b]
+
+• [b]View:[/b]
+  – Pane: clock + findings, the clock, the findings table, or cards only;
+  – Cards follow;
+  – Clock measure, Theme (Auto follows the chart), Layout (Desktop or Mobile) and Card text.
+• [b]Modules:[/b] on or off. An off module draws nothing and stops running.
+• [b]Event day, Cards, Event clock and Data[/b] are shared by every module: the tally, stages card, clock card and findings table positions; the DXY, VIX, 10-year and fed funds symbols.
+• [b]Rikugan blend[/b], shared by every module: Size by Rikugan R, the release bands and their colour, the release tag, and the ZN rescale (off by default).
+• [b]One section per module[/b] follows, holding its model-structure, PO3, Fed and findings settings, as in its own indicator.
+
+Two defaults differ from the single indicators, so nothing is drawn twice:
+• Gran Rey Cero shades its 08:30–09:00 window on CPI days and the day after;
+• Hollow leaves the NFP flag to Desgarrón.
+
+
+[b]█ HOW TO USE[/b]
+
+• Built for [b]NQ / MNQ[/b], [b]ES / MES[/b] and [b]RTY / M2K[/b], on 1 to 15-minute charts. The live stage rows need 30 minutes or less, and the clock 60 minutes or less.
+• Make the indicator pane tall enough for the findings table.
+• Each module's own description has its data, method and ✓ rule: Desgarrón, Gran Rey Cero, Vizard and Hollow.
+• Hueco Mundo runs all four modules on every bar, so it loads slower than one indicator. Switch off what you don't use.
+
+
+[b]█ UNDER THE HOOD[/b]
+
+• Six open-source libraries. [b]HM_DataA[/b] and [b]HM_DataB[/b] hold the release dates, event-clock paths and stats tables. [b]HM_Desgarron[/b], [b]HM_GranRey[/b], [b]HM_Vizard[/b] and [b]HM_Hollow[/b] are the four engines. Keeping the data apart keeps every library inside TradingView's token limit.
+• DXY, VIX, VIX9D, the 10-year and the fed funds contracts are requested once and shared by every module. ZN is requested only with the rescale on.
+• The numbers come from front-month 1-minute data on NQ, ES and (where a module says so) RTY, Jan 2018 – Oct 2026. Every model was fitted on 2018–24 and scored once on 2025–26. The study and its code are open source on GitHub as hueco-mundo-research.
+
+
+[b]█ LIMITATIONS[/b]
+
+[i]Historical frequencies, not guarantees.[/i]
+• Hueco Mundo is not a Bloomberg Terminal and doesn't try to be: no news, no consensus forecasts, no chat. It brings the event-day screens, and their history, to the chart.
+• Without a CBOT data subscription, TradingView delays the fed funds contracts behind Vizard's Fed card and map.
+• In Bar Replay, TradingView may not feed TVC:DXY minute by minute.
+• Nothing here is financial advice.
+
+
+[b]█ WHY THE NAME[/b]
+
+[b]Hueco Mundo[/b], Spanish for "hollow world", is the realm of the Hollows in Bleach: a white desert under a moon that never sets, lying between the Human World and Soul Society. From the fortress of Las Noches, Aizen raised the Arrancar and his ten Espada.
+Every module here comes from that world. [b]Desgarrón[/b] is Grimmjow's tearing claw in his released form. [b]Gran Rey Cero[/b] is the Cero only the Espada can fire, sealed with their own blood. The [b]Vizard[/b] are the Shinigami who took on Hollow masks, and [b]Hollow[/b] is Ichigo's inner Hollow, the one fans call Shirosaki.
+In Las Noches every Espada answered to one command. Here one script runs all four.
+
+
+[b]█ CREDITS[/b]
+
+• ICT concepts ([i]Michael J. Huddleston[/i]).
+• The Fed odds follow the method of CME Group's FedWatch Tool. The implied range comes from my Rikugan, and the event clock from my Kyōka Suigetsu.
+• Written from scratch; open source under MPL 2.0.
+[i]Bloomberg and Bloomberg Terminal are trademarks of Bloomberg Finance L.P. Hueco Mundo is not affiliated with, endorsed by or sponsored by Bloomberg, and the screen names above are mentioned only for comparison.[/i]

@@ -1,14 +1,18 @@
 # Hueco Mundo
 
-**Economic-Calendar Models (NFP, CPI, FOMC) for NQ, ES & RTY**
+**A macro event terminal on TradingView: NFP, CPI & FOMC models for NQ, ES & RTY**
 
 TradingView indicator, Pine Script v6. Open source under the Mozilla Public License 2.0.
+
+*Status (8 Dec 2026): all six libraries are published on TradingView and Hueco Mundo compiles against them. The TradingView description is in [TradingView_description.txt](TradingView_description.txt).*
 
 ![Hueco Mundo](images/Hueco_Mundo_follow_mock.png)
 
 *Mock-up of how it looks on the chart.*
 
-**Hueco Mundo** puts my four economic-calendar indicators into one script. Each is imported as a library, the way NWOG / NDOG imports OpenGaps:
+**Hueco Mundo brings the macro desk of a Bloomberg Terminal to a TradingView chart.** Before NFP, CPI or FOMC, a terminal user opens a handful of screens: the release calendar, the rate-probability page, the Fed's dot plot, the dollar, volatility and the 10-year. Hueco Mundo rebuilds those screens for index futures, puts them beside price, and adds what a terminal doesn't show: how NQ, ES and RTY traded on every one of those days since 2018.
+
+It puts my four economic-calendar indicators into one script. Each is imported as a library, the way NWOG / NDOG imports OpenGaps:
 
 - **Desgarrón**: NFP day (Model 6);
 - **Gran Rey Cero**: CPI day and the day after (Models 7–8), with the PO3 candles and the VIX / DXY cards;
@@ -16,6 +20,18 @@ TradingView indicator, Pine Script v6. Open source under the Mozilla Public Lice
 - **Hollow**: NFP week and the day after FOMC (Models 11–12), with Shirosaki.
 
 Each module is the same code as its own indicator, so the figures, rows and tooltips match. Each can be switched off.
+
+## The terminal, on your chart
+
+- **Release calendar** (a terminal's ECO screen): every NFP, CPI and FOMC date from the BLS and Federal Reserve schedules, loaded to Dec 2027. An event clock counts down to the next release, and the cards follow whichever event comes next.
+- **Rate probabilities** (WIRP): Vizard's Fed card and Fed map read seventeen CBOT 30-day fed funds futures live and chain them the way CME Group's FedWatch Tool does. Checked against CME's page on 12 Oct 2026, every meeting was within 0.06 percentage points.
+- **Dot plot** (DOTS): the market's path against the Fed's dot-plot median at each year's last meeting.
+- **Cross-asset monitor:** VIX against its 20-day average, a DXY battery and its 4-week change, the US 10-year live, and NQ · ES · RTY each against its own week open.
+- **Implied range:** Rikugan's R from the prior VIX9D close, times the event's multiplier (NFP ×1.16, CPI ×1.14, the day after FOMC ×1.29), with release-window and post-release completion bands.
+- **Event study:** Grimmjow, Shirosaki and the stages cards. How index futures traded on 99 NFP releases, about 100 CPI days, 67 FOMC decisions and 329 NFP weeks. A row is shown only if it held in 2018–24 and again in 2025–26.
+- **On price:** the structure each day trades into. Dealing ranges, release windows, the FOMC high and low, gap octants, the PO3 candles and the release flags.
+
+*Not a Bloomberg Terminal: no news, no consensus forecasts, no chat. It brings the event-day screens, and their history, to the chart.*
 
 ## How it shows four modules
 
@@ -57,17 +73,25 @@ Two defaults differ from the single indicators, so nothing is drawn twice:
 - Each module's own description has its data, method and ✓ rule: Desgarrón, Gran Rey Cero, Vizard and Hollow. The figures are pooled across NQ, ES and RTY where those descriptions say so.
 - Hueco Mundo runs all four modules on every bar, so it loads slower than one indicator. Switch off what you don't use.
 
+## Under the hood
+
+- Six open-source libraries. **HM_DataA** (Gran Rey Cero and Desgarrón) and **HM_DataB** (Hollow and Vizard) hold the release dates, event-clock paths and stats tables, read with `get(key)`. **HM_Desgarron**, **HM_GranRey**, **HM_Vizard** and **HM_Hollow** are the four engines. Keeping the data apart keeps every library inside TradingView's token limit (built with `pine_datalib.py` and `pine_pack.py` in [pinetools](https://github.com/unclehk2000/pinetools)).
+- DXY, VIX, VIX9D, the 10-year and the fed funds contracts are requested once and shared by every module. ZN is requested only with the rescale on.
+- Every model was fitted on 2018–24 and scored once on 2025–26.
+
 ## Limitations
 
 *Historical frequencies, not guarantees.* Without a CBOT data subscription, TradingView delays the fed funds contracts behind Vizard's Fed card and map. In Bar Replay, TradingView may not feed TVC:DXY minute by minute. Nothing here is financial advice.
 
 ## Credits
 
-ICT concepts (*Michael J. Huddleston*). Event clock after Kyōka Suigetsu. Written from scratch; open source under MPL 2.0.
+ICT concepts (*Michael J. Huddleston*). The Fed odds follow the method of CME Group's FedWatch Tool; the implied range comes from Rikugan; the event clock after Kyōka Suigetsu. Written from scratch; open source under MPL 2.0.
+
+*Bloomberg and Bloomberg Terminal are trademarks of Bloomberg Finance L.P. Hueco Mundo is not affiliated with, endorsed by or sponsored by Bloomberg; the screen names are mentioned only for comparison.*
 
 ## Publishing order on TradingView
 
-Hueco Mundo imports four libraries, kept in `libraries/`. They must exist on TradingView before the indicator compiles.
+Hueco Mundo imports four module libraries, which import two data libraries; all six are kept in `libraries/`. They must exist on TradingView before the indicator compiles.
 
 1. Publish the two data libraries first: `HM_DataA` (data for Gran Rey and Desgarrón) and `HM_DataB` (Hollow and Vizard). They hold the date lists, event-clock and stats tables that pushed the module libraries over TradingView's token limit (HM_GranRey: 112,977 against 100,256); the modules import them as version 1 (`Unclehk2000/HM_DataA/1`).
    Then publish the four module libraries from their `.pine` files: `HM_Desgarron`, `HM_GranRey`, `HM_Vizard`, `HM_Hollow` (Pine Editor → open the file → *Publish script* → *Library*).
